@@ -183,55 +183,130 @@ const groups=[
 {name:'X',scores:['0:0','1:1','2:2','3:3','4:4','other']},
 {name:'2',scores:['0:1','0:2','1:2','0:3','1:3','2:3','0:4','1:4','2:4','3:4']}
 ];
-const allScores=groups.flatMap(g=>g.scores);let updates=[];let idSeq=1;const $=s=>document.querySelector(s);
-let hideZeros=false;let sortByChange=false;
+const allScores=groups.flatMap(g=>g.scores);
+let updates=[];
+let idSeq=1;
+let lensPendingSnapshots=[]; // Перенесено вверх для избежания ошибок
+const $=s=>document.querySelector(s);
+let hideZeros=false;
+let sortByChange=false;
+
 function val(x){if(x===undefined||x===null||String(x).trim()==='')return null;let n=Number(String(x).replace(',','.'));return Number.isFinite(n)&&n>0?n:null}
 function pct(a,b){return a&&b?(b-a)/a*100:null}function fmt(n){return n===null?'—':(n>0?'+':'')+n.toFixed(1)+'%'}
 function stamp(){let d=new Date();return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
 function addUpdate(time=stamp(),odds={}){updates.push({id:idSeq++,time,odds:{...odds}});render()}
+
 function render(){
-$('#nUpdates').textContent=updates.length;let filled=updates.reduce((n,u)=>n+allScores.filter(s=>val(u.odds[s])!==null).length,0);$('#nOdds').textContent=filled;
-let moves=[];updates.forEach((u,i)=>{if(!i)return;allScores.forEach(s=>{let a=val(updates[i-1].odds[s]),b=val(u.odds[s]),p=pct(a,b);if(p!==null)moves.push({s,p})})});
-let downs=moves.filter(x=>x.p<0).sort((a,b)=>a.p-b.p),ups=moves.filter(x=>x.p>0).sort((a,b)=>b.p-a.p);
-$('#topDown').textContent=downs.length?downs[0].s+' '+fmt(downs[0].p):'—';$('#topUp').textContent=ups.length?ups[0].s+' '+fmt(ups[0].p):'—';updateDashboard();renderHistory();
-}
-function getMostLikelyScores(update){
-if(!update)return[];
-return allScores.map(score=>{const odds=val(update.odds[score]);return odds!==null?{score,odds,prob:100/odds}:null}).filter(Boolean).sort((a,b)=>b.prob-a.prob).slice(0,3);
-}
-function updateDashboard(){
-const rows=$('#summaryRows'),down=$('#downList'),up=$('#upList');const first=updates[0],last=updates[updates.length-1];let items=[];
-if(first&&last&&updates.length>0){allScores.forEach(score=>{let a=val(first.odds[score]),b=val(last.odds[score]);if(a!==null&&b!==null){let p=(b-a)/a*100;if(hideZeros&&Math.abs(p)<0.05)return;items.push({score,a,b,p,prob:(100/b).toFixed(1)})}})}
-const downs=items.filter(x=>x.p<0).sort((a,b)=>a.p-b.p),ups=items.filter(x=>x.p>0).sort((a,b)=>b.p-a.p);const total=downs.length+ups.length;
-$('#downShare').textContent=total?(downs.length/total*100).toFixed(1)+'%':'—';$('#upShare').textContent=total?(ups.length/total*100).toFixed(1)+'%':'—';
-let displayItems=[...items];if(sortByChange)displayItems.sort((a,b)=>Math.abs(b.p)-Math.abs(a.p));
-rows.innerHTML=displayItems.length?displayItems.slice(0,25).map(x=>`<tr><td class="score">${x.score}</td><td>${x.a.toFixed(2)}</td><td>${x.b.toFixed(2)}</td><td><span class="pill ${x.p<0?'down':'up'}">${x.p<0?'▼':'▲'} ${x.p>0?'+':''}${x.p.toFixed(1)}%</span></td><td class="prob-text">${x.prob}%</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Нет изменений по выбранному фильтру</td></tr>';
-const mover=arr=>arr.length?arr.slice(0,3).map(x=>`<div class="mover-line"><b>${x.score}</b><span>${x.a.toFixed(1)} → ${x.b.toFixed(1)}</span><b class="${x.p<0?'down':'up'}">${x.p>0?'+':''}${x.p.toFixed(1)}%</b></div>`).join(''):'<div class="mover-line">Пока нет данных</div>';
-down.innerHTML=mover(downs);up.innerHTML=mover(ups);
-const top3=getMostLikelyScores(last);
-if(top3.length){let html='<div class="insight-title">На основе последних коэффициентов</div>';top3.forEach((item,idx)=>{const width=Math.min(100,item.prob*2.5);html+=`<div class="prob-bar-wrap"><div class="prob-bar-head"><span>${idx+1}. Счёт ${item.score}</span><span style="color:var(--cyan)">${item.prob.toFixed(1)}% (кэф ${item.odds})</span></div><div class="prob-bar-bg"><div class="prob-bar-fill" style="width:${width}%"></div></div></div>`});$('#insights').innerHTML=html}else{$('#insights').innerHTML='<div class="insight-title">Нет данных</div><div style="font-size:12px;color:var(--muted)">Введите коэффициенты, чтобы увидеть вероятности.</div>'}
-let prob1=0,probX=0,prob2=0;
-if(last){groups[0].scores.forEach(s=>{let v=val(last.odds[s]);if(v)prob1+=100/v});groups[1].scores.forEach(s=>{let v=val(last.odds[s]);if(v)probX+=100/v});groups[2].scores.forEach(s=>{let v=val(last.odds[s]);if(v)prob2+=100/v})}
-let totalProb=prob1+probX+prob2;
-if(totalProb>0){let pct1=prob1/totalProb*100,pctX=probX/totalProb*100,pct2=prob2/totalProb*100;$('#pctHome').textContent=pct1.toFixed(1)+'%';$('#pctDraw').textContent=pctX.toFixed(1)+'%';$('#pctAway').textContent=pct2.toFixed(1)+'%';$('#mainDonut').style.background=`conic-gradient(#008cff 0% ${pct1}%,#ff9900 ${pct1}% ${pct1+pctX}%,#00e676 ${pct1+pctX}% 100%)`;$('#donutValue').textContent=Math.max(pct1,pctX,pct2).toFixed(1)+'%'}else{$('#pctHome').textContent='0%';$('#pctDraw').textContent='0%';$('#pctAway').textContent='0%';$('#mainDonut').style.background='conic-gradient(#333 0% 100%)';$('#donutValue').textContent='—'}
-}
-$('#toggleHideZeros').onclick=function(){hideZeros=!hideZeros;this.classList.toggle('active');updateDashboard()};
-$('#toggleSort').onclick=function(){sortByChange=!sortByChange;this.classList.toggle('active');updateDashboard()};
-function renderHistory(){
-const panel=$('#historyPanel'),body=$('#historyBody');if(updates.length===0){panel.style.display='none';return}panel.style.display='block';let html='';
-for(let i=updates.length-1;i>=0;i--){const u=updates[i],filledScores=allScores.filter(s=>val(u.odds[s])!==null);if(!filledScores.length)continue;html+=`<div class="history-card"><div class="history-card-header"><span class="history-time">⏱ ${u.time}</span><button class="history-delete" data-remove="${u.id}" title="Удалить">✕</button></div><div class="history-grid">`;filledScores.forEach(s=>{html+=`<div class="history-pill"><span class="h-score">${s}</span><span class="h-val">${u.odds[s]}</span></div>`});html+='</div></div>'}
-body.innerHTML=html;body.querySelectorAll('[data-remove]').forEach(btn=>{btn.onclick=e=>{let id=+e.target.dataset.remove;if(confirm('Удалить это обновление?')){updates=updates.filter(x=>x.id!==id);save();render()}}});
-}
-const modal=$('#updateModal'),modalBody=$('#modalInputs');
-function openInputModal(){
-const last=updates[updates.length-1];let html='';
-groups.forEach((g,gi)=>{html+=`<div class="modal-group-title">${gi===0?'Победа хозяев (1)':gi===1?'Ничья (X)':'Победа гостей (2)'}</div>`;g.scores.forEach(score=>{let prevVal=last?(last.odds[score]||''):'';let prevDisplay=prevVal?`было: ${prevVal}`:'';html+=`<div class="input-card"><label>${score} <span class="prev-val">${prevDisplay}</span></label><input type="number" step="0.01" inputmode="decimal" class="modal-input" data-score="${score}" value="${prevVal}" placeholder="—"></div>`})});
-modalBody.innerHTML=html;$('#pasteArea').value='';modal.style.display='flex';
-setTimeout(()=>{const inputs=Array.from(modalBody.querySelectorAll('.modal-input')),firstEmpty=inputs.find(i=>i.value==='');if(firstEmpty)firstEmpty.focus();else if(inputs.length)inputs[0].focus()},150);
-const inputs=Array.from(modalBody.querySelectorAll('.modal-input'));inputs.forEach((inp,idx)=>{inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(idx<inputs.length-1)inputs[idx+1].focus();else inp.blur()}});inp.addEventListener('focus',()=>inp.select())});
+ $('#nUpdates').textContent=updates.length;
+ let filled=updates.reduce((n,u)=>n+allScores.filter(s=>val(u.odds[s])!==null).length,0);
+ $('#nOdds').textContent=filled;
+ let moves=[];updates.forEach((u,i)=>{if(!i)return;allScores.forEach(s=>{let a=val(updates[i-1].odds[s]),b=val(u.odds[s]),p=pct(a,b);if(p!==null)moves.push({s,p})})});
+ let downs=moves.filter(x=>x.p<0).sort((a,b)=>a.p-b.p),ups=moves.filter(x=>x.p>0).sort((a,b)=>b.p-a.p);
+ $('#topDown').textContent=downs.length?downs[0].s+' '+fmt(downs[0].p):'—';
+ $('#topUp').textContent=ups.length?ups[0].s+' '+fmt(ups[0].p):'—';
+ updateDashboard();
+ renderHistory();
 }
 
-// === ПОЛНОСТЬЮ ПЕРЕПИСАННАЯ ЛОГИКА РАСПОЗНАВАНИЯ ФОТО ===
+function getMostLikelyScores(update){
+ if(!update)return[];
+ return allScores.map(score=>{const odds=val(update.odds[score]);return odds!==null?{score,odds,prob:100/odds}:null}).filter(Boolean).sort((a,b)=>b.prob-a.prob).slice(0,3);
+}
+
+function updateDashboard(){
+ const rows=$('#summaryRows'),down=$('#downList'),up=$('#upList');
+ const first=updates[0],last=updates[updates.length-1];let items=[];
+ 
+ if(first&&last&&updates.length>0){
+   allScores.forEach(score=>{
+     let a=val(first.odds[score]),b=val(last.odds[score]);
+     if(a!==null&&b!==null){
+       let p=(b-a)/a*100;
+       if(hideZeros&&Math.abs(p)<0.05)return;
+       items.push({score,a,b,p,prob:(100/b).toFixed(1)});
+     }
+   });
+ }
+ 
+ const downs=items.filter(x=>x.p<0).sort((a,b)=>a.p-b.p),ups=items.filter(x=>x.p>0).sort((a,b)=>b.p-a.p);
+ const total=downs.length+ups.length;
+ $('#downShare').textContent=total?(downs.length/total*100).toFixed(1)+'%':'—';
+ $('#upShare').textContent=total?(ups.length/total*100).toFixed(1)+'%':'—';
+ 
+ let displayItems=[...items];if(sortByChange)displayItems.sort((a,b)=>Math.abs(b.p)-Math.abs(a.p));
+ 
+ rows.innerHTML=displayItems.length?displayItems.slice(0,25).map(x=>`<tr><td class="score">${x.score}</td><td>${x.a.toFixed(2)}</td><td>${x.b.toFixed(2)}</td><td><span class="pill ${x.p<0?'down':'up'}">${x.p<0?'▼':'▲'} ${x.p>0?'+':''}${x.p.toFixed(1)}%</span></td><td class="prob-text">${x.prob}%</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Нет изменений по выбранному фильтру</td></tr>';
+ 
+ const mover=arr=>arr.length?arr.slice(0,3).map(x=>`<div class="mover-line"><b>${x.score}</b><span>${x.a.toFixed(1)} → ${x.b.toFixed(1)}</span><b class="${x.p<0?'down':'up'}">${x.p>0?'+':''}${x.p.toFixed(1)}%</b></div>`).join(''):'<div class="mover-line">Пока нет данных</div>';
+ down.innerHTML=mover(downs);up.innerHTML=mover(ups);
+ 
+ const top3=getMostLikelyScores(last);
+ if(top3.length){
+   let html='<div class="insight-title">На основе последних коэффициентов</div>';
+   top3.forEach((item,idx)=>{const width=Math.min(100,item.prob*2.5);html+=`<div class="prob-bar-wrap"><div class="prob-bar-head"><span>${idx+1}. Счёт ${item.score}</span><span style="color:var(--cyan)">${item.prob.toFixed(1)}% (кэф ${item.odds})</span></div><div class="prob-bar-bg"><div class="prob-bar-fill" style="width:${width}%"></div></div></div>`});
+   $('#insights').innerHTML=html;
+ }else{
+   $('#insights').innerHTML='<div class="insight-title">Нет данных</div><div style="font-size:12px;color:var(--muted)">Введите коэффициенты, чтобы увидеть вероятности.</div>';
+ }
+ 
+ let prob1=0,probX=0,prob2=0;
+ if(last){groups[0].scores.forEach(s=>{let v=val(last.odds[s]);if(v)prob1+=100/v});groups[1].scores.forEach(s=>{let v=val(last.odds[s]);if(v)probX+=100/v});groups[2].scores.forEach(s=>{let v=val(last.odds[s]);if(v)prob2+=100/v})}
+ let totalProb=prob1+probX+prob2;
+ if(totalProb>0){
+   let pct1=prob1/totalProb*100,pctX=probX/totalProb*100,pct2=prob2/totalProb*100;
+   $('#pctHome').textContent=pct1.toFixed(1)+'%';$('#pctDraw').textContent=pctX.toFixed(1)+'%';$('#pctAway').textContent=pct2.toFixed(1)+'%';
+   $('#mainDonut').style.background=`conic-gradient(#008cff 0% ${pct1}%,#ff9900 ${pct1}% ${pct1+pctX}%,#00e676 ${pct1+pctX}% 100%)`;
+   $('#donutValue').textContent=Math.max(pct1,pctX,pct2).toFixed(1)+'%';
+ }else{
+   $('#pctHome').textContent='0%';$('#pctDraw').textContent='0%';$('#pctAway').textContent='0%';
+   $('#mainDonut').style.background='conic-gradient(#333 0% 100%)';$('#donutValue').textContent='—';
+ }
+}
+
+$('#toggleHideZeros').onclick=function(){hideZeros=!hideZeros;this.classList.toggle('active');updateDashboard()};
+$('#toggleSort').onclick=function(){sortByChange=!sortByChange;this.classList.toggle('active');updateDashboard()};
+
+function renderHistory(){
+ const panel=$('#historyPanel'),body=$('#historyBody');
+ if(updates.length===0){panel.style.display='none';return}
+ panel.style.display='block';let html='';
+ for(let i=updates.length-1;i>=0;i--){
+   const u=updates[i],filledScores=allScores.filter(s=>val(u.odds[s])!==null);
+   if(!filledScores.length)continue;
+   html+=`<div class="history-card"><div class="history-card-header"><span class="history-time">⏱ ${u.time}</span><button class="history-delete" data-remove="${u.id}" title="Удалить">✕</button></div><div class="history-grid">`;
+   filledScores.forEach(s=>{html+=`<div class="history-pill"><span class="h-score">${s}</span><span class="h-val">${u.odds[s]}</span></div>`});
+   html+='</div></div>';
+ }
+ body.innerHTML=html;
+ body.querySelectorAll('[data-remove]').forEach(btn=>{btn.onclick=e=>{let id=+e.target.dataset.remove;if(confirm('Удалить это обновление?')){updates=updates.filter(x=>x.id!==id);save();render()}}});
+}
+
+const modal=$('#updateModal'),modalBody=$('#modalInputs');
+function openInputModal(){
+ const last=updates[updates.length-1];let html='';
+ groups.forEach((g,gi)=>{
+   html+=`<div class="modal-group-title">${gi===0?'Победа хозяев (1)':gi===1?'Ничья (X)':'Победа гостей (2)'}</div>`;
+   g.scores.forEach(score=>{
+     let prevVal=last?(last.odds[score]||''):'';
+     let prevDisplay=prevVal?`было: ${prevVal}`:'';
+     html+=`<div class="input-card"><label>${score} <span class="prev-val">${prevDisplay}</span></label><input type="number" step="0.01" inputmode="decimal" class="modal-input" data-score="${score}" value="${prevVal}" placeholder="—"></div>`;
+   });
+ });
+ modalBody.innerHTML=html;
+ $('#pasteArea').value='';
+ modal.style.display='flex';
+ setTimeout(()=>{
+   const inputs=Array.from(modalBody.querySelectorAll('.modal-input')),firstEmpty=inputs.find(i=>i.value==='');
+   if(firstEmpty)firstEmpty.focus();else if(inputs.length)inputs[0].focus();
+ },150);
+ const inputs=Array.from(modalBody.querySelectorAll('.modal-input'));
+ inputs.forEach((inp,idx)=>{
+   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(idx<inputs.length-1)inputs[idx+1].focus();else inp.blur()}});
+   inp.addEventListener('focus',()=>inp.select());
+ });
+}
+
+// === УЛУЧШЕННАЯ ЛОГИКА РАСПОЗНАВАНИЯ ФОТО (OCR) ===
 $('#photoOcrBtn').onclick=()=>$('#photoInput').click();
 $('#photoInput').addEventListener('change',async e=>{
  const files=Array.from(e.target.files||[]).filter(f=>f.type.startsWith('image/'));
@@ -253,9 +328,8 @@ $('#photoInput').addEventListener('change',async e=>{
    logger: m => { if (m.status === 'recognizing text') status.textContent = `Распознавание: ${Math.round(m.progress * 100)}%`; }
   });
   
-  // Настройки для распознавания текста без лишнего мусора
   await worker.setParameters({
-   tessedit_pageseg_mode: '6', // Единый блок текста
+   tessedit_pageseg_mode: '6',
    tessedit_char_whitelist: '0123456789:.-other ',
    preserve_interword_spaces: '1'
   });
@@ -266,72 +340,114 @@ $('#photoInput').addEventListener('change',async e=>{
    status.textContent=`Подготавливаю фото ${fi+1} из ${files.length}...`;
    const im=await new Promise((resolve,reject)=>{const u=URL.createObjectURL(files[fi]),z=new Image();z.onload=()=>{URL.revokeObjectURL(u);resolve(z)};z.onerror=()=>{URL.revokeObjectURL(u);reject(new Error('Не удалось открыть фото.'))};z.src=u});
    
-   // Масштабируем в 2 раза для лучшего распознавания
    const canvas=document.createElement('canvas');
    canvas.width=im.naturalWidth*2;
    canvas.height=im.naturalHeight*2;
    const ctx=canvas.getContext('2d');
    ctx.drawImage(im,0,0,canvas.width,canvas.height);
    
-   // Делаем ч/б для контраста
    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),d=pixels.data;
    for(let p=0;p<d.length;p+=4){const y=.299*d[p]+.587*d[p+1]+.114*d[p+2];d[p]=d[p+1]=d[p+2]=y<128?0:255;}
    ctx.putImageData(pixels,0,0);
    
    status.textContent=`Сканирую текст (${fi+1}/${files.length})...`;
-   const result = await worker.recognize(canvas);
-   const text = result.data.text;
+   const result = await worker.recognize(canvas, { blocks: true });
+   const words = result.data.words || [];
    
-   // Парсим текст
-   const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 2);
-   let currentSnapshot = {};
+   const validWords = words.filter(w => w.confidence > 20);
+   validWords.forEach(w => {
+       w.cx = (w.bbox.x0 + w.bbox.x1) / 2;
+       w.cy = (w.bbox.y0 + w.bbox.y1) / 2;
+   });
    
-   for (let i = 0; i < lines.length; i++) {
-       const line = lines[i];
-       // Ищем строку со счетами (например: 0:1 0:2 1:2...)
-       const scoresMatch = line.match(/(\d:\d|other)/gi);
-       
-       if (scoresMatch && scoresMatch.length >= 4) {
-           // Ищем строку с коэффициентами ниже
-           let oddsMatch = [];
-           let j = i + 1;
-           while (j < lines.length && oddsMatch.length === 0) {
-               // Пропускаем строки, где есть двоеточия (это могут быть следующие счета или время)
-               if (!lines[j].includes(':')) {
-                   oddsMatch = lines[j].match(/\b\d+(?:[.,]\d+)?\b/g) || [];
-               }
-               j++;
+   validWords.sort((a, b) => a.cy - b.cy);
+   const rows = [];
+   validWords.forEach(w => {
+       let row = rows.find(r => Math.abs(r.y - w.cy) < 20);
+       if (row) {
+           row.words.push(w);
+           row.y = (row.y * (row.words.length - 1) + w.cy) / row.words.length;
+       } else {
+           rows.push({ y: w.cy, words: [w] });
+       }
+   });
+   
+   rows.sort((a, b) => a.y - b.y);
+   
+   rows.forEach(r => {
+       r.words.sort((a, b) => a.cx - b.cx);
+       for (let i = 0; i < r.words.length - 1; i++) {
+           if (r.words[i+1].bbox.x0 - r.words[i].bbox.x1 < 10) {
+               r.words[i].text += r.words[i+1].text;
+               r.words[i].bbox.x1 = r.words[i+1].bbox.x1;
+               r.words[i].cx = (r.words[i].bbox.x0 + r.words[i].bbox.x1) / 2;
+               r.words.splice(i + 1, 1);
+               i--;
            }
+       }
+   });
+   
+   const scoreRegex = /^(\d:\d|other)$/i;
+   const expectedScores = ['1:0','2:0','2:1','3:0','3:1','3:2','4:0','4:1','4:2','4:3','0:0','1:1','2:2','3:3','4:4','other','0:1','0:2','1:2','0:3','1:3','2:3','0:4','1:4','2:4','3:4'];
+   
+   for (let i = 0; i < rows.length - 1; i++) {
+       const r = rows[i];
+       const nextR = rows[i + 1];
+       
+       const scores = r.words.filter(w => {
+           let txt = w.text.replace(/[^0-9a-zA-Z:]/g, '').toLowerCase();
+           if (txt === 'other') return true;
+           if (txt.length === 2) txt = txt[0] + ':' + txt[1];
+           return scoreRegex.test(txt);
+       });
+       
+       if (scores.length >= 4) {
+           const odds = {};
+           let validCount = 0;
            
-           if (oddsMatch && scoresMatch.length === oddsMatch.length) {
-               // Если в текущем снимке уже есть эти счета, значит начался новый блок
-               if (scoresMatch.some(s => currentSnapshot[s.toLowerCase()] !== undefined)) {
-                   if (Object.keys(currentSnapshot).length > 5) allSnapshots.push(currentSnapshot);
-                   currentSnapshot = {};
-               }
+           scores.forEach(sWord => {
+               let scoreKey = sWord.text.replace(/[^0-9a-zA-Z:]/g, '').toLowerCase();
+               if (scoreKey === 'other') scoreKey = 'other';
+               else if (scoreKey.length === 2) scoreKey = scoreKey[0] + ':' + scoreKey[1];
                
-               scoresMatch.forEach((score, idx) => {
-                   const s = score.toLowerCase();
-                   let odd = oddsMatch[idx].replace(',', '.');
-                   // Валидация: кэф должен быть больше 1 и меньше 10000
-                   if (Number(odd) > 1 && Number(odd) < 10000) {
-                       currentSnapshot[s] = odd;
+               if (!expectedScores.includes(scoreKey)) return;
+               
+               let closestWord = null;
+               let minDist = 100;
+               
+               nextR.words.forEach(numWord => {
+                   let numText = numWord.text.replace(/[^0-9.]/g, '').replace(',', '.');
+                   if (!numText) return;
+                   const val = parseFloat(numText);
+                   if (isNaN(val) || val <= 1 || val > 10000) return;
+                   
+                   const dist = Math.abs(sWord.cx - numWord.cx);
+                   if (dist < minDist) {
+                       minDist = dist;
+                       closestWord = numText;
                    }
                });
+               
+               if (closestWord) {
+                   odds[scoreKey] = closestWord;
+                   validCount++;
+               }
+           });
+           
+           if (validCount >= 15) {
+               allSnapshots.push({ odds });
            }
        }
    }
-   if (Object.keys(currentSnapshot).length > 5) allSnapshots.push(currentSnapshot);
   }
   
   if(!allSnapshots.length) throw new Error('Не удалось найти таблицу с коэффициентами на фото.');
   
-  // Загружаем последнее обновление в поля
   lensPendingSnapshots = allSnapshots;
   const latest = allSnapshots[allSnapshots.length - 1];
   
   modalBody.querySelectorAll('.modal-input').forEach(inp=>{
-   const v = latest[inp.dataset.score];
+   const v = latest.odds[inp.dataset.score];
    if(v !== undefined){
        inp.value = v;
        inp.style.borderColor = 'var(--green)';
@@ -353,7 +469,6 @@ $('#photoInput').addEventListener('change',async e=>{
 });
 
 // Google Lens / NowGoal: разбор полной скопированной таблицы с несколькими датами.
-let lensPendingSnapshots=[];
 function parseLensBlocks(source){
  const lines=String(source||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
  const dateRe=/^(\d{1,2})[-./](\d{1,2})\s+(\d{1,2}):(\d{2})$/;
@@ -420,6 +535,7 @@ function parseLensBlocks(source){
  }
  return {snapshots,issues,count:snapshots.length};
 }
+
 $('#parseLensBtn').onclick=()=>{
  const source=$('#pasteArea').value.trim();
  if(!source){$('#lensImportStatus').textContent='Сначала вставь текст из Google Lens.';return}
@@ -435,39 +551,58 @@ $('#parseLensBtn').onclick=()=>{
  });
  $('#lensImportStatus').textContent='Найдено исторических обновлений: '+result.count+'. Они будут добавлены в историю по датам после нажатия «Сохранить обновление». Числа не преобразуются. '+(result.issues.length?'Не удалось разобрать: '+result.issues.join('; '):'Все записи распознаны.');
 };
+
 $('#parseBtn').onclick=()=>{
-const text=$('#pasteArea').value;if(!text){alert('Вставьте текст для распознавания!');return}
-const escapedScores=allScores.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');const regex=new RegExp(`(${escapedScores})[^\\d]*(\\d+(?:[.,]\\d+)?)`,'gi');let match,foundCount=0;
-while((match=regex.exec(text))!==null){const score=match[1],oddStr=match[2].replace(',','.'),oddVal=parseFloat(oddStr);if(oddVal>1&&oddVal<10000){const input=document.querySelector(`.modal-input[data-score="${score}"]`);if(input){input.value=oddStr;foundCount++;input.style.borderColor='var(--green)';setTimeout(()=>{input.style.borderColor=''},1500)}}}
-if(foundCount>0){$('#parseBtn').blur()}else{alert('Не удалось распознать счета. Проверьте формат текста.')}
+ const text=$('#pasteArea').value;if(!text){alert('Вставьте текст для распознавания!');return}
+ const escapedScores=allScores.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
+ const regex=new RegExp(`(${escapedScores})[^\\d]*(\\d+(?:[.,]\\d+)?)`,'gi');
+ let match,foundCount=0;
+ while((match=regex.exec(text))!==null){
+   const score=match[1],oddStr=match[2].replace(',','.'),oddVal=parseFloat(oddStr);
+   if(oddVal>1&&oddVal<10000){
+     const input=document.querySelector(`.modal-input[data-score="${score}"]`);
+     if(input){input.value=oddStr;foundCount++;input.style.borderColor='var(--green)';setTimeout(()=>{input.style.borderColor=''},1500)}
+   }
+ }
+ if(foundCount>0){$('#parseBtn').blur()}else{alert('Не удалось распознать счета. Проверьте формат текста.')}
 };
-$('#add').onclick=()=>openInputModal();$('#closeModal').onclick=()=>{modal.style.display='none'};
+
+$('#add').onclick=()=>openInputModal();
+$('#closeModal').onclick=()=>{modal.style.display='none'};
 $('#saveUpdateBtn').onclick=()=>{
  if(lensPendingSnapshots.length){
   [...lensPendingSnapshots].reverse().forEach(item=>addUpdate(item.time,item.odds));
   lensPendingSnapshots=[];save();modal.style.display='none';window.scrollTo({top:0,behavior:'smooth'});return;
  }
- let odds={},hasData=false;modalBody.querySelectorAll('.modal-input').forEach(inp=>{if(inp.value.trim()!==''){odds[inp.dataset.score]=inp.value.trim();hasData=true}});
+ let odds={},hasData=false;
+ modalBody.querySelectorAll('.modal-input').forEach(inp=>{if(inp.value.trim()!==''){odds[inp.dataset.score]=inp.value.trim();hasData=true}});
  if(!hasData){alert('Вы не ввели ни одного коэффициента!');return}
  addUpdate(stamp(),odds);save();modal.style.display='none';window.scrollTo({top:0,behavior:'smooth'});
 };
+
 let generatedBlob=null;
 $('#shareBtn').onclick=function(){
-const last=updates[updates.length-1],top3=getMostLikelyScores(last);if(!top3.length){alert('Сначала добавьте коэффициенты!');return}
-$('#shareProbList').innerHTML=top3.map((item,idx)=>`<div class="share-prob-item"><span class="share-prob-number">${idx+1}</span><span class="share-prob-score">${item.score}</span><span class="share-prob-details"><span class="share-prob-percent">${item.prob.toFixed(1)}%</span><span class="share-prob-odds">Кэф: ${item.odds}</span></span></div>`).join('');
-const btn=this,originalText=btn.innerHTML;btn.innerHTML='⏳ Генерация...';btn.disabled=true;
-function generateImage(){
-html2canvas($('#shareCard'),{scale:2,backgroundColor:null,useCORS:true}).then(canvas=>{canvas.toBlob(blob=>{if(!blob){alert('Не удалось создать изображение.');btn.innerHTML=originalText;btn.disabled=false;return}
-generatedBlob=blob;const imgUrl=URL.createObjectURL(blob);$('#previewImage').src=imgUrl;$('#imagePreviewModal').style.display='flex';$('#shareNativeBtn').style.display='none';
-if(navigator.share&&navigator.canShare){const file=new File([blob],'score.png',{type:'image/png'});if(navigator.canShare({files:[file]})){$('#shareNativeBtn').style.display='block';$('#shareNativeBtn').onclick=()=>navigator.share({title:'Самые вероятные счета',files:[file]}).catch(console.error)}}
-$('#downloadBtn').onclick=()=>{const link=document.createElement('a');link.download='correct-score-analysis.png';link.href=imgUrl;link.click()};
-btn.innerHTML=originalText;btn.disabled=false;
-},'image/png')}).catch(err=>{console.error(err);alert('Ошибка при создании картинки');btn.innerHTML=originalText;btn.disabled=false});
-}
-if(window.html2canvas){generateImage()}else{const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';script.onload=generateImage;script.onerror=()=>{alert('Не удалось загрузить библиотеку. Проверьте интернет.');btn.innerHTML=originalText;btn.disabled=false};document.head.appendChild(script)}
+ const last=updates[updates.length-1],top3=getMostLikelyScores(last);
+ if(!top3.length){alert('Сначала добавьте коэффициенты!');return}
+ $('#shareProbList').innerHTML=top3.map((item,idx)=>`<div class="share-prob-item"><span class="share-prob-number">${idx+1}</span><span class="share-prob-score">${item.score}</span><span class="share-prob-details"><span class="share-prob-percent">${item.prob.toFixed(1)}%</span><span class="share-prob-odds">Кэф: ${item.odds}</span></span></div>`).join('');
+ const btn=this,originalText=btn.innerHTML;btn.innerHTML='⏳ Генерация...';btn.disabled=true;
+ function generateImage(){
+  html2canvas($('#shareCard'),{scale:2,backgroundColor:null,useCORS:true}).then(canvas=>{
+    canvas.toBlob(blob=>{
+      if(!blob){alert('Не удалось создать изображение.');btn.innerHTML=originalText;btn.disabled=false;return}
+      generatedBlob=blob;const imgUrl=URL.createObjectURL(blob);$('#previewImage').src=imgUrl;$('#imagePreviewModal').style.display='flex';$('#shareNativeBtn').style.display='none';
+      if(navigator.share&&navigator.canShare){const file=new File([blob],'score.png',{type:'image/png'});if(navigator.canShare({files:[file]})){$('#shareNativeBtn').style.display='block';$('#shareNativeBtn').onclick=()=>navigator.share({title:'Самые вероятные счета',files:[file]}).catch(console.error)}}
+      $('#downloadBtn').onclick=()=>{const link=document.createElement('a');link.download='correct-score-analysis.png';link.href=imgUrl;link.click()};
+      btn.innerHTML=originalText;btn.disabled=false;
+    },'image/png');
+  }).catch(err=>{console.error(err);alert('Ошибка при создании картинки');btn.innerHTML=originalText;btn.disabled=false});
+ }
+ if(window.html2canvas){generateImage()}else{const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';script.onload=generateImage;script.onerror=()=>{alert('Не удалось загрузить библиотеку. Проверьте интернет.');btn.innerHTML=originalText;btn.disabled=false};document.head.appendChild(script)}
 };
+
 function save(){try{localStorage.setItem('nowgoal_correct_score_calc',JSON.stringify({updates,idSeq}))}catch(e){}}
 function load(){try{let d=JSON.parse(localStorage.getItem('nowgoal_correct_score_calc'));if(d){updates=d.updates||[];idSeq=d.idSeq||1}}catch(e){}render()}
+
 $('#clear').onclick=()=>{if(confirm('Удалить все обновления?')){updates=[];render();save()}};
 $('#sample').onclick=()=>{updates=[];let samples=[['09-11 19:30',[11,19,13,50,210,30,45,35,50,100,11,5.9,13,55,210,0,6.9,9.5,7.5,19,14.5,22,45,35,50,100]],['10-11 23:22',[9.5,20,13,50,190,30,170,100,95,120,9.5,5.8,13,50,190,0,6,9,7.5,20,15,25,55,40,55,100]],['27-11 03:10',[7.3,15.5,10,45,28,35,140,90,95,140,7.1,5.2,13.5,60,220,0,6.1,11.5,8.4,30,20,28,90,60,70,120]]];samples.forEach(([time,vals])=>{let o={};allScores.forEach((s,i)=>o[s]=String(vals[i]));updates.push({id:idSeq++,time,odds:o})});render();save()};
 $('#csv').onclick=()=>{let rows=[['Время',...allScores]];updates.forEach(u=>rows.push([u.time,...allScores.map(s=>u.odds[s]??'')]));let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='correct-score-history.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
