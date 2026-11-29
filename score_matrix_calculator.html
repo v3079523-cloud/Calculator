@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SCORE MATRIX — Калькулятор точного счета</title>
+    <style>
+        :root {
+            --bg-main: #060b14;
+            --bg-card: #10192b;
+            --bg-item: #1c2942;
+            --border-color: #233352;
+            --text-main: #ffffff;
+            --text-muted: #8b9bb4;
+            --green-grad: linear-gradient(135deg, #2ee585 0%, #7ef58a 100%);
+            --green-glow: rgba(46, 229, 133, 0.35);
+            --orange-dark: #453520;
+            --orange-border: #8c6229;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #03060a;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            background-color: var(--bg-main);
+            min-height: 100vh;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 0;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 18px;
+        }
+
+        .logo-bars span {
+            width: 4px;
+            background: #3b82f6;
+            border-radius: 2px;
+        }
+        .logo-bars span:nth-child(1) { height: 8px; }
+        .logo-bars span:nth-child(2) { height: 13px; }
+        .logo-bars span:nth-child(3) { height: 18px; }
+
+        .logo-matrix {
+            color: #60a5fa;
+        }
+
+        /* Top Navigation Tabs */
+        .top-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            background-color: #0b1220;
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid #162238;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px 4px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Tab Content Containers */
+        .tab-content {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* Match Banner */
+        .match-card {
+            background: radial-gradient(circle at center, #182848 0%, #0d1526 100%);
+            border: 1px solid #26395e;
+            border-radius: 16px;
+            padding: 20px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+        }
+
+        .team {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 120px;
+        }
+
+        .team-badge {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #09101d;
+            border: 2px solid #2a4375;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        .team-name-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px dashed transparent;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            padding: 2px;
+        }
+
+        .team-name-input:focus {
+            border-bottom-color: #60a5fa;
+        }
+
+        .vs-text {
+            font-size: 22px;
+            font-weight: 900;
+            color: #e2e8f0;
+            letter-spacing: 1px;
+        }
+
+        /* Section Title Bar */
+        .section-header-bar {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .section-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-icon {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            color: #0f172a;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* Odds Blocks */
+        .odds-group {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .odds-group::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 12px;
+            bottom: 12px;
+            width: 3px;
+            border-radius: 0 3px 3px 0;
+        }
+
+        .odds-group.home::before { background-color: #22c55e; }
+        .odds-group.draw::before { background-color: #eab308; }
+        .odds-group.away::before { background-color: #38bdf8; }
+
+        .group-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .home .group-title { color: #4ade80; }
+        .draw .group-title { color: #facc15; }
+        .away .group-title { color: #38bdf8; }
+
+        /* Grids */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .grid-5 {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        .score-card {
+            background-color: var(--bg-item);
+            border: 1px solid #283a5c;
+            border-radius: 10px;
+            padding: 8px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            transition: all 0.2s ease;
+            cursor: text;
+        }
+
+        .score-card:focus-within {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.25);
+        }
+
+        .score-val {
+            font-size: 13px;
+            font-weight: 700;
+            color: #cbd5e1;
+            pointer-events: none;
+        }
+
+        .odd-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 800;
+            color: #ffffff;
+            outline: none;
+            padding: 0;
+        }
+
+        .odd-input::placeholder {
+            color: #52668a;
+            font-weight: 600;
+        }
+
+        /* Special "Другой" button style */
+        .score-card.other-btn {
+            background-color: var(--orange-dark);
+            border-color: var(--orange-border);
+        }
+
+        /* Highlighted Predicted Score (Bright Green) */
+        .score-card.predicted {
+            background: var(--green-grad) !important;
+            border-color: #a7f3d0 !important;
+            box-shadow: 0 0 18px var(--green-glow);
+            transform: translateY(-1px);
+        }
+
+        .score-card.predicted .score-val,
+        .score-card.predicted .odd-input {
+            color: #042f1a !important;
+        }
+
+        /* Calculate Primary Button */
+        .calc-main-btn {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            border: 1px solid #3b82f6;
+            border-radius: 12px;
+            padding: 14px;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35);
+            transition: transform 0.15s ease;
+        }
+
+        .calc-main-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Action Buttons */
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background-color: #162238;
+            border: 1px solid #283b5e;
+            border-radius: 12px;
+            padding: 13px 10px;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover {
+            background-color: #1e2e4a;
+        }
+
+        /* Accordions */
+        .accordion {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .accordion-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .accordion-body {
+            display: none;
+            padding: 0 14px 14px 14px;
+            font-size: 13px;
+            color: var(--text-muted);
+            border-top: 1px solid #1b2842;
+            padding-top: 10px;
+            line-height: 1.5;
+        }
+
+        .accordion.open .accordion-body {
+            display: block;
+        }
+
+        .accordion.open .chevron {
+            transform: rotate(180deg);
+        }
+
+        .chevron {
+            transition: transform 0.2s ease;
+        }
+
+        /* Saved list & Placeholders */
+        .placeholder-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+        .placeholder-card h3 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .saved-item {
+            background: #162238;
+            border: 1px solid #283a5c;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #fff;
+        }
+
+        .saved-badge {
+            background: var(--green-grad);
+            color: #042f1a;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #10b981;
+            color: #022c22;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 10px 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            transition: transform 0.3s ease;
+            z-index: 100;
+            white-space: nowrap;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header class="header">
+        <button class="icon-btn" aria-label="Меню">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+        </button>
+
+        <div class="logo">
+            <div class="logo-bars">
+                <span></span><span></span><span></span>
+            </div>
+            <span>SCORE <span class="logo-matrix">MATRIX</span></span>
+        </div>
+
+        <button class="icon-btn" aria-label="Заполнить пример" title="Заполнить пример" onclick="fillDemoOdds()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+            </svg>
+        </button>
+    </header>
+
+    <nav class="top-tabs">
+        <button class="tab-btn active" onclick="switchTab('calc', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                <line x1="8" y1="6" x2="16" y2="6"></line>
+                <line x1="8" y1="10" x2="8" y2="10.01"></line>
+                <line x1="12" y1="10" x2="12" y2="10.01"></line>
+                <line x1="16" y1="10" x2="16" y2="10.01"></line>
+                <line x1="8" y1="14" x2="8" y2="14.01"></line>
+                <line x1="12" y1="14" x2="12" y2="14.01"></line>
+                <line x1="16" y1="14" x2="16" y2="14.01"></line>
+            </svg>
+            Калькулятор
+        </button>
+        <button class="tab-btn" onclick="switchTab('h2h', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            H2H
+        </button>
+        <button class="tab-btn" onclick="switchTab('stats', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            Статистика
+        </button>
+        <button class="tab-btn" onclick="switchTab('test', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 3h6"></path>
+                <path d="M10 9h4"></path>
+                <path d="M10 3v6l-4 8a2 2 0 0 0 1.8 3h8.4a2 2 0 0 0 1.8-3l-4-8V3"></path>
+            </svg>
+            Тест
+        </button>
+    </nav>
+
+    <main id="tab-calc" class="tab-content active">
+        <div class="match-card">
+            <div class="team">
+                <div class="team-badge" style="border-color: #3b82f6;">
+                    <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                        <path d="M18 3L6 8V18C6 25.5 11.1 31.8 18 34C24.9 31.8 30 25.5 30 18V8L18 3Z" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+                        <circle cx="18" cy="18" r="6" fill="#ffffff"/>
+                        <path d="M18 14L20.5 16L19.5 19H16.5L15.5 16L18 14Z" fill="#0f172a"/>
+                    </svg>
+                </div>
+                <input type="text" id="home-team-name" class="team-name-input" value="Оренбург">
+            </div>
+
+            <div class="vs-text">VS</div>
+
+            <div class="team">
+                <div class="team-badge" style="border-color: #0ea5e9;">
+                    <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                        <circle cx="18" cy="18" r="15" fill="#0c4a6e" stroke="#7dd3fc" stroke-width="2"/>
+                        <path d="M12 22C13 16 17 12 23 13C21 16 22 19 24 21C20 23 15 23 12 22Z" fill="#e0f2fe"/>
+                    </svg>
+                </div>
+                <input type="text" id="away-team-name" class="team-name-input" value="Родина">
+            </div>
+        </div>
+
+        <div class="section-header-bar">
+            <div class="section-header-left">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2">
+                    <line x1="4" y1="21" x2="4" y2="14"></line>
+                    <line x1="4" y1="10" x2="4" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12" y2="3"></line>
+                    <line x1="20" y1="21" x2="20" y2="16"></line>
+                    <line x1="20" y1="12" x2="20" y2="3"></line>
+                    <line x1="1" y1="14" x2="7" y2="14"></line>
+                    <line x1="9" y1="8" x2="15" y2="8"></line>
+                    <line x1="17" y1="16" x2="23" y2="16"></line>
+                </svg>
+                <span>Введите коэффициенты на счета</span>
+            </div>
+            <span class="info-icon" onclick="showToast('Введите кэфы — калькулятор сам подсветит счет')">i</span>
+        </div>
+
+        <div class="odds-group home">
+            <div class="group-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#22c55e">
+                    <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
+                </svg>
+                <span>Победа хозяев</span>
+            </div>
+            <div class="grid-4" id="home-grid"></div>
+        </div>
+
+        <div class="odds-group draw">
+            <div class="group-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#eab308">
+                    <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
+                </svg>
+                <span>Ничья</span>
+            </div>
+            <div class="grid-5" id="draw-grid"></div>
+        </div>
+
+        <div class="odds-group away">
+            <div class="group-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#38bdf8">
+                    <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
+                </svg>
+                <span>Победа гостей</span>
+            </div>
+            <div class="grid-4" id="away-grid"></div>
+        </div>
+
+        <button class="calc-main-btn" onclick="calculateBestScore(true)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            Рассчитать точный счет
+        </button>
+
+        <div class="action-row">
+            <button class="action-btn" onclick="savePrediction()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#ffffff">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                Сохранить в базу
+            </button>
+            <button class="action-btn" onclick="clearAllInputs()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                    <path d="M16 21h5v-5"></path>
+                </svg>
+                Очистить
+            </button>
+        </div>
+
+        <div class="accordion" onclick="this.classList.toggle('open')">
+            <div class="accordion-header">
+                <div class="accordion-left">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#60a5fa">
+                        <rect x="4" y="12" width="3" height="8" rx="1"></rect>
+                        <rect x="10.5" y="7" width="3" height="13" rx="1"></rect>
+                        <rect x="17" y="4" width="3" height="16" rx="1"></rect>
+                    </svg>
+                    <span>Последние матчи</span>
+                </div>
+                <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b9bb4" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </div>
+            <div class="accordion-body" id="recent-matches-body">
+                Ожидается ввод коэффициентов для анализа результативности...
+            </div>
+        </div>
+
+        <div class="accordion" onclick="this.classList.toggle('open')">
+            <div class="accordion-header">
+                <div class="accordion-left">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#facc15">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                        <path d="M4 22h16"></path>
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                    </svg>
+                    <span>Влияние факторов</span>
+                </div>
+                <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b9bb4" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </div>
+            <div class="accordion-body" id="factors-body">
+                Введите коэффициенты в ячейки выше — система рассчитает подразумеваемую вероятность исхода и выделит оптимальный счет.
+            </div>
+        </div>
+    </main>
+
+    <section id="tab-h2h" class="tab-content">
+        <div class="placeholder-card">
+            <h3>Личные встречи (H2H)</h3>
+            <p>История очных противостояний выбранных команд.</p>
+        </div>
+    </section>
+
+    <section id="tab-stats" class="tab-content">
+        <div class="placeholder-card">
+            <h3>Статистика и вероятности</h3>
+            <p id="stats-summary">Введите коэффициенты во вкладке «Калькулятор», чтобы увидеть распределение вероятностей.</p>
+        </div>
+    </section>
+
+    <section id="tab-test" class="tab-content">
+        <div class="placeholder-card">
+            <h3>Сохраненная база прогнозов</h3>
+            <div id="saved-list">Пока нет сохраненных матчей.</div>
+        </div>
+    </section>
+</div>
+
+<div id="toast" class="toast">Готово!</div>
+
+<script>
+    const scoreLayout = {
+        home: ['1:0', '2:0', '2:1', '3:0', '3:1', '3:2', '4:0', '4:1'],
+        draw: ['0:0', '1:1', '2:2', '3:3', 'Другой'],
+        away: ['0:1', '0:2', '1:2', '0:3', '1:3', '2:3', '0:4', '1:4']
+    };
+
+    const demoOdds = {
+        '1:0': '2.75', '2:0': '3.10', '2:1': '6.20', '3:0': '5.80',
+        '3:1': '8.50', '3:2': '14.0', '4:0': '12.0', '4:1': '16.0',
+        '0:0': '4.10', '1:1': '5.20', '2:2': '11.0', '3:3': '21.0', 'Другой': '7.50',
+        '0:1': '5.50', '0:2': '8.00', '1:2': '8.50', '0:3': '14.0',
+        '1:3': '15.0', '2:3': '21.0', '0:4': '30.0', '1:4': '35.0'
+    };
+
+    function renderGrid(containerId, scores) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+
+        scores.forEach(score => {
+            const isOther = score === 'Другой';
+            const card = document.createElement('div');
+            card.className = 'score-card' + (isOther ? ' other-btn' : '');
+            card.dataset.score = score;
+
+            card.innerHTML = `
+                <span class="score-val">${score}</span>
+                <input type="text" inputmode="decimal" class="odd-input" placeholder="—" aria-label="Коэффициент ${score}">
+            `;
+
+            const input = card.querySelector('.odd-input');
+
+            input.addEventListener('input', () => {
+                input.value = input.value.replace(',', '.').replace(/[^0-9.]/g, '');
+                calculateBestScore(false);
+            });
+
+            card.addEventListener('click', () => {
+                input.focus();
+            });
+
+            container.appendChild(card);
+        });
+    }
+
+    function calculateBestScore(notify = false) {
+        const cards = document.querySelectorAll('.score-card');
+        let bestCard = null;
+        let lowestOdd = Infinity;
+        let validCount = 0;
+
+        cards.forEach(card => {
+            card.classList.remove('predicted');
+            const val = parseFloat(card.querySelector('.odd-input').value);
+            if (!isNaN(val) && val > 1.0) {
+                validCount++;
+                if (val < lowestOdd) {
+                    lowestOdd = val;
+                    bestCard = card;
+                }
+            }
+        });
+
+        if (bestCard && validCount > 0) {
+            bestCard.classList.add('predicted');
+            const bestScore = bestCard.dataset.score;
+            const prob = ((1 / lowestOdd) * 100).toFixed(1);
+
+            document.getElementById('factors-body').innerHTML =
+                `• Наиболее вероятный счет: <strong style="color:#4ade80">${bestScore}</strong> (кэф ${lowestOdd})<br>` +
+                `• Подразумеваемая вероятность исхода: <strong>${prob}%</strong><br>` +
+                `• Обработано котировок: ${validCount}`;
+
+            document.getElementById('stats-summary').innerHTML =
+                `Лидер матрицы: <strong style="color:#4ade80">${bestScore}</strong> с коэффициентом <strong>${lowestOdd}</strong> (вероятность ~${prob}%).`;
+
+            if (notify) {
+                showToast(`Расчет завершен: счет ${bestScore} (${prob}%)`);
+            }
+        } else {
+            document.getElementById('factors-body').textContent =
+                'Введите коэффициенты в ячейки выше — система рассчитает подразумеваемую вероятность исхода и выделит оптимальный счет.';
+            if (notify) {
+                showToast('Введите хотя бы один коэффициент больше 1.0');
+            }
+        }
+    }
+
+    function clearAllInputs() {
+        document.querySelectorAll('.score-card').forEach(card => {
+            card.classList.remove('predicted');
+            card.querySelector('.odd-input').value = '';
+        });
+        document.getElementById('factors-body').textContent =
+            'Введите коэффициенты в ячейки выше — система рассчитает подразумеваемую вероятность исхода и выделит оптимальный счет.';
+        showToast('Все поля очищены');
+    }
+
+    function fillDemoOdds() {
+        document.querySelectorAll('.score-card').forEach(card => {
+            const score = card.dataset.score;
+            if (demoOdds[score]) {
+                card.querySelector('.odd-input').value = demoOdds[score];
+            }
+        });
+        calculateBestScore(true);
+    }
+
+    function savePrediction() {
+        const predicted = document.querySelector('.score-card.predicted');
+        if (!predicted) {
+            showToast('Сначала введите коэффициенты для расчета!');
+            return;
+        }
+        const home = document.getElementById('home-team-name').value || 'Хозяева';
+        const away = document.getElementById('away-team-name').value || 'Гости';
+        const score = predicted.dataset.score;
+        const odd = predicted.querySelector('.odd-input').value;
+
+        const savedList = document.getElementById('saved-list');
+        if (savedList.textContent.includes('Пока нет')) {
+            savedList.innerHTML = '';
+        }
+
+        const item = document.createElement('div');
+        item.className = 'saved-item';
+        item.innerHTML = `
+            <div>
+                <strong>${home} — ${away}</strong><br>
+                <span style="color:#8b9bb4; font-size:12px;">Кэф: ${odd}</span>
+            </div>
+            <span class="saved-badge">${score}</span>
+        `;
+        savedList.prepend(item);
+
+        showToast(`Матч ${home} — ${away} (${score}) сохранен в базу!`);
+    }
+
+    function switchTab(tabId, btnElement) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2300);
+    }
+
+    renderGrid('home-grid', scoreLayout.home);
+    renderGrid('draw-grid', scoreLayout.draw);
+    renderGrid('away-grid', scoreLayout.away);
+</script>
+
+</body>
+</html>
