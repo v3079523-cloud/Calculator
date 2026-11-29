@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FlashScore-style xG Predictor</title>
+  <title>xG Predictor — FlashScore Style</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -45,7 +45,6 @@
       font-size: 13px;
     }
 
-    /* Секции */
     .section {
       background: var(--card);
       border: 1px solid var(--border);
@@ -61,32 +60,25 @@
       color: var(--text-main);
     }
 
-    /* Сетка ввода как в FlashScore */
+    /* Сетка ввода */
     .input-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
-    @media (max-width: 640px) {
-      .input-grid { grid-template-columns: 1fr; }
-    }
-    .team-block {
-      padding: 8px 0;
-    }
+    @media (max-width: 640px) { .input-grid { grid-template-columns: 1fr; } }
+
+    .team-block { padding: 8px 0; }
     .team-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
     }
-    .team-name {
-      font-weight: 600;
-      font-size: 14px;
-    }
+    .team-name { font-weight: 600; font-size: 14px; }
     .home-label { color: var(--success); }
     .away-label { color: var(--danger); }
 
-    /* Строки матчей */
     .match-row {
       display: grid;
       grid-template-columns: auto 1fr 1fr;
@@ -96,11 +88,8 @@
       padding-bottom: 6px;
     }
     .match-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .match-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
+    .match-label { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+
     .score-input {
       width: 100%;
       font-family: inherit;
@@ -110,10 +99,7 @@
       border-radius: 6px;
       text-align: center;
     }
-    .score-input:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
+    .score-input:focus { outline: none; border-color: var(--accent); }
 
     .league-row {
       display: flex;
@@ -122,11 +108,7 @@
       margin-top: 12px;
     }
     .label { color: var(--text-muted); font-size: 13px; }
-    #league-avg {
-      width: 72px;
-      font-size: 14px;
-      text-align: center;
-    }
+    #league-avg { width: 72px; font-size: 14px; text-align: center; }
 
     .actions {
       margin-top: 16px;
@@ -142,14 +124,8 @@
       cursor: pointer;
       transition: transform 0.1s, filter 0.2s;
     }
-    .btn.primary {
-      background: var(--accent);
-      color: white;
-    }
-    .btn.secondary {
-      background: #f3f4f6;
-      color: var(--text-main);
-    }
+    .btn.primary { background: var(--accent); color: white; }
+    .btn.secondary { background: #f3f4f6; color: var(--text-main); }
     .btn:active { transform: translateY(1px); }
 
     /* Результаты */
@@ -179,6 +155,24 @@
     .xg-home { color: var(--success); }
     .xg-away { color: var(--danger); }
 
+    .bet-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .bet-stat {
+      background: white;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 6px;
+      text-align: center;
+    }
+    .bet-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; }
+    .bet-value { font-size: 18px; font-weight: 700; }
+    .tb-25 { color: var(--accent); }
+    .draw { color: #f59e0b; }
+
     .top-scores {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -192,21 +186,10 @@
       border-radius: 6px;
       text-align: center;
     }
-    .score {
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .prob {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
+    .score { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .prob { font-size: 12px; color: var(--text-muted); }
 
-    /* Матрица в стиле таблицы исходов */
-    .matrix-wrapper {
-      overflow-x: auto;
-      margin-top: 12px;
-    }
+    .matrix-wrapper { overflow-x: auto; margin-top: 12px; }
     .probability-matrix {
       display: grid;
       grid-template-columns: 50px repeat(5, 1fr);
@@ -248,7 +231,7 @@
   <div class="container">
     <header>
       <h1>xG Predictor — FlashScore Style</h1>
-      <div class="subtitle">Прогноз точного счёта на основе xG и распределения Пуассона</div>
+      <div class="subtitle">Прогноз точного счёта + ставки: ТБ 2.5 и ничья</div>
     </header>
 
     <!-- Ввод данных -->
@@ -328,6 +311,18 @@
         </div>
       </div>
 
+      <!-- Ставки: ТБ 2.5 и X -->
+      <div class="bet-stats">
+        <div class="bet-stat">
+          <div class="bet-label">Тотал больше 2.5</div>
+          <div class="bet-value tb-25" id="prob-tb25">—</div>
+        </div>
+        <div class="bet-stat">
+          <div class="bet-label">Ничья (X)</div>
+          <div class="bet-value draw" id="prob-draw">—</div>
+        </div>
+      </div>
+
       <div class="top-scores" id="top-scores">
         <!-- Заполняется JS -->
       </div>
@@ -351,7 +346,6 @@
       constructor() {
         this.homeMatches = [];
         this.awayMatches = [];
-        this.leagueAvg = 2.5;
       }
 
       setTeamData(teamType, matches) {
@@ -360,7 +354,6 @@
       }
 
       calculateXG(matches) {
-        // Упрощённый xG: среднее забитых с небольшим весом последних матчей
         const total = matches.reduce((sum, m, i) => sum + m.scored * (i < 2 ? 1.2 : 1), 0);
         return total / matches.length;
       }
@@ -389,20 +382,3 @@
         }
 
         let matrix = [];
-        let allScores = [];
-
-        for (let h = 0; h <= 4; h++) {
-          matrix[h] = [];
-          for (let a = 0; a <= 4; a++) {
-            const p = homeProbs[h] * awayProbs[a] * 100;
-            matrix[h][a] = p;
-            allScores.push({ h, a, p });
-          }
-        }
-
-        allScores.sort((a, b) => b.p - a.p);
-
-        return {
-          xgHome: homeXG.toFixed(2),
-          xgAway: awayXG.toFixed(2),
-          expectedTotal: (homeXG + away
