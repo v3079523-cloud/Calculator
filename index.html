@@ -1,252 +1,114 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Score Matrix Calculator</title>
-  <style>
-    :root {
-      --bg-dark: #0b0f1a;
-      --card-bg: #1a202e;
-      --text-main: #e0e4ec;
-      --text-muted: #8a94a6;
-      --accent-green: #2ecc71;
-      --accent-yellow: #f1c40f;
-      --accent-blue: #3498db;
-      --border: #2b364d;
-    }
-
-    body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      margin: 0;
-      padding: 0;
-    }
-
-    .container {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 12px;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .logo {
-      font-size: 20px;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .logo span { color: var(--accent-blue); }
-
-    .team-matchup {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--card-bg);
-      padding: 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-
-    .team-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-
-    .team-logo {
-      width: 48px;
-      height: 48px;
-      background: #2b364d;
-      border-radius: 50%;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-muted);
-    }
-
-    .vs {
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin: 0 12px;
-    }
-
-    .section-title {
-      font-size: 14px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .section-title i {
-      color: var(--accent-green);
-    }
-
-    .coeff-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 24px;
-    }
-
-    .coeff-btn {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 8px;
-      text-align: center;
-      color: var(--text-main);
-      font-size: 14px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .coeff-btn:active { transform: scale(0.98); }
-
-    /* States */
-    .home-win .coeff-btn { border-color: var(--accent-green); }
-    .draw .coeff-btn { border-color: var(--accent-yellow); }
-    .away-win .coeff-btn { border-color: var(--accent-blue); }
-
-    /* Selected state (like 1:0 highlighted) */
-    .coeff-btn.selected {
-      background: var(--accent-green);
-      color: #000;
-      font-weight: 700;
-      box-shadow: 0 0 12px rgba(46, 204, 113, 0.4);
-    }
-
-    .actions {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .btn {
-      flex: 1;
-      padding: 12px;
-      border-radius: 10px;
-      border: none;
-      color: var(--text-main);
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-star { background: #2b364d; }
-    .btn-clear { background: #2b364d; }
-
-    .btn-star:active, .btn-clear:active { opacity: 0.8; }
-
-    .dropdown {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      color: var(--text-muted);
-      font-size: 14px;
-      margin-bottom: 8px;
-    }
-
-    .dropdown i { margin-right: 8px; color: var(--accent-blue); }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Football Score Predictor</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <div class="container">
     <header>
-      <div class="logo">SCORE<span>MATRIX</span></div>
-      <div style="font-size: 12px; color: var(--text-muted);">19:41</div>
+      <h1>Football Insight</h1>
+      <div class="time" id="current-time"></div>
     </header>
 
-    <div class="team-matchup">
-      <div class="team-card">
-        <div class="team-logo">ОР</div>
-        <div>Оренбург</div>
-      </div>
-      <div class="vs">VS</div>
-      <div class="team-card">
-        <div class="team-logo">РД</div>
-        <div>Родина</div>
-      </div>
-    </div>
+    <main>
+      <!-- Ввод данных -->
+      <section class="input-section">
+        <h2>Введите данные матча</h2>
 
-    <div class="section-title">
-      <span>Коэффициенты на точные счета</span>
-    </div>
+        <div class="team-input">
+          <h3>Хозяева (дома)</h3>
+          <div class="match-row">
+            <span>Матч 1</span>
+            <input type="number" placeholder="Забито" class="goals-input" data-team="home" data-match="1">
+            <input type="number" placeholder="Пропущено" class="goals-input" data-team="home" data-match="1">
+          </div>
+          <div class="match-row">
+            <span>Матч 2</span>
+            <input type="number" placeholder="Забито" class="goals-input" data-team="home" data-match="2">
+            <input type="number" placeholder="Пропущено" class="goals-input" data-team="home" data-match="2">
+          </div>
+          <div class="match-row">
+            <span>Матч 3</span>
+            <input type="number" placeholder="Забито" class="goals-input" data-team="home" data-match="3">
+            <input type="number" placeholder="Пропущено" class="goals-input" data-team="home" data-match="3">
+          </div>
+        </div>
 
-    <!-- Победа хозяев -->
-    <div class="home-win">
-      <div class="section-title" style="color: var(--accent-green);">
-        <span>Победа хозяев</span>
-      </div>
-      <div class="coeff-grid">
-        <button class="coeff-btn selected">1:0<br><b>2.75</b></button>
-        <button class="coeff-btn">2:0<br>3.10</button>
-        <button class="coeff-btn">2:1<br>6.20</button>
-        <button class="coeff-btn">3:0<br>5.80</button>
-        <button class="coeff-btn">3:1<br>8.50</button>
-        <button class="coeff-btn">3:2<br>14.0</button>
-        <button class="coeff-btn">4:0<br>12.0</button>
-        <button class="coeff-btn">4:1<br>16.0</button>
-      </div>
-    </div>
+        <div class="team-input">
+          <h3>Гости (в гостях)</h3>
+          <div class="match-row">
+            <span>Матч 1</span>
+            <input type="number" placeholder="Забито" class="goals-input" data-team="away" data-match="1">
+            <input type="number" placeholder="Пропущено" class="goals-input" data-team="away" data-match="1">
+          </div>
+          <div class="match-row">
+            <span>Матч 2</span>
+            <input type="number" placeholder="Забито" class="goals-input" data-team="away" data-match="2">
+            <input type="number" placeholder="Пропущено" class="goals-input" data-team="away" data-match="2">
+          </div>
+          <div class="match-row">
+            <span>Матч 3</span>
+            <input type="number" placeholder="Забито" class="goals-input" data-team="away" data-match="3">
+            <input type="number" placeholder="Пропущено" class="goals-input" data-team="away" data-match="3">
+          </div>
+        </div>
 
-    <!-- Ничья -->
-    <div class="draw">
-      <div class="section-title" style="color: var(--accent-yellow);">
-        <span>Ничья</span>
-      </div>
-      <div class="coeff-grid">
-        <button class="coeff-btn">0:0<br>4.10</button>
-        <button class="coeff-btn">1:1<br>5.20</button>
-        <button class="coeff-btn">2:2<br>11.0</button>
-        <button class="coeff-btn">3:3<br>21.0</button>
-        <button class="coeff-btn">Другой<br>7.50</button>
-      </div>
-    </div>
+        <div class="league-avg">
+          <label>Среднее по лиге:</label>
+          <input type="number" id="league-avg" value="2.5" step="0.1">
+        </div>
 
-    <!-- Победа гостей -->
-    <div class="away-win">
-      <div class="section-title" style="color: var(--accent-blue);">
-        <span>Победа гостей</span>
-      </div>
-      <div class="coeff-grid">
-        <button class="coeff-btn">0:1<br>5.50</button>
-        <button class="coeff-btn">0:2<br>8.00</button>
-        <button class="coeff-btn">1:2<br>8.50</button>
-        <button class="coeff-btn">0:3<br>14.0</button>
-        <button class="coeff-btn">1:3<br>15.0</button>
-        <button class="coeff-btn">2:3<br>21.0</button>
-        <button class="coeff-btn">0:4<br>30.0</button>
-        <button class="coeff-btn">1:4<br>35.0</button>
-      </div>
-    </div>
+        <div class="actions">
+          <button id="calculate-btn" class="btn primary">Рассчитать прогноз</button>
+          <button id="clear-btn" class="btn secondary">Очистить</button>
+        </div>
+      </section>
 
-    <div class="actions">
-      <button class="btn btn-star">★ Сохранить в базу</button>
-      <button class="btn btn-clear">↻ Очистить</button>
-    </div>
+      <!-- Результаты -->
+      <section class="results-section" id="results" style="display: none;">
+        <h2>Результаты прогноза</h2>
 
-    <div class="dropdown">
-      <span>📊 Последние матчи</span>
-    </div>
-    <div class="dropdown">
-      <span>🏆 Влияние факторов</span>
-    </div>
+        <!-- Индикаторы -->
+        <div class="indicators">
+          <div class="indicator">
+            <h4>xG хозяев</h4>
+            <div class="value" id="xg-home">—</div>
+          </div>
+          <div class="indicator">
+            <h4>xG гостей</h4>
+            <div class="value" id="xg-away">—</div>
+          </div>
+          <div class="indicator">
+            <h4>Ожидаемый тотал</h4>
+            <div class="value" id="expected-total">—</div>
+          </div>
+        </div>
+
+        <!-- Топ-3 счёта -->
+        <div class="top-scores" id="top-scores">
+          <!-- Заполняется динамически -->
+        </div>
+
+        <!-- Матрица вероятностей -->
+        <div class="matrix-container">
+          <h3>Матрица вероятностей (%)</h3>
+          <div id="probability-matrix" class="probability-matrix">
+            <!-- Заполняется динамически -->
+          </div>
+        </div>
+
+        <!-- Экспорт -->
+        <div class="export-section">
+          <button id="export-csv" class="btn export">Сохранить как CSV</button>
+          <button id="export-json" class="btn export">Сохранить как JSON</button>
+        </div>
+      </section>
+    </main>
   </div>
+
+  <script src="js/main.js"></script>
 </body>
 </html>
