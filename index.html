@@ -1,601 +1,252 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#040b14">
-<title>SCORE MATRIX</title>
-<style>
-:root {
-  color-scheme: dark;
-  --bg: #040b14;
-  --panel: #0b1728;
-  --panel2: #10233d;
-  --line: #1d3455;
-  --muted: #7b94b5;
-  --text: #ffffff;
-  --blue: #1765d8;
-  --green: #00e676;
-  --red: #ff344d;
-  --gold-light: #ffd700;
-  --cyan: #00c2ff;
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; padding-bottom: 80px; }
-.wrap { max-width: 650px; margin: auto; padding: 0 15px 20px; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Score Matrix Calculator</title>
+  <style>
+    :root {
+      --bg-dark: #0b0f1a;
+      --card-bg: #1a202e;
+      --text-main: #e0e4ec;
+      --text-muted: #8a94a6;
+      --accent-green: #2ecc71;
+      --accent-yellow: #f1c40f;
+      --accent-blue: #3498db;
+      --border: #2b364d;
+    }
 
-/* HEADER */
-.top-bar { display: flex; align-items: center; justify-content: space-between; padding: 15px 0; margin-bottom: 5px; }
-.menu-btn { font-size: 24px; color: #fff; cursor: pointer; }
-.logo { font-size: 20px; font-weight: 900; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; font-style: italic;}
-.logo span { color: var(--blue); }
-.logo-bars { color: var(--cyan); font-size: 22px; font-style: normal; }
-.gear-btn { font-size: 22px; color: var(--muted); cursor: pointer; }
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
 
-/* TOP TABS (Sticky) */
-.top-tabs-wrapper { position: sticky; top: 0; background: var(--bg); z-index: 100; padding: 5px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 15px;}
-.top-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.top-tabs button { background: var(--panel); border: 1px solid var(--line); color: var(--muted); padding: 10px 2px; border-radius: 8px; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: 0.2s;}
-.top-tabs button.active { background: var(--blue); color: #fff; border-color: var(--blue); }
-.top-tabs button i { font-style: normal; font-size: 16px; }
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px;
+    }
 
-/* MATCH VS BLOCK */
-.match-vs { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 15px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; position: relative; }
-.match-team { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 40%; }
-.team-logo { width: 55px; height: 55px; background: var(--panel2); border: 2px solid #5a7ca1; border-radius: 50%; display: grid; place-items: center; font-size: 28px; }
-.team-name { font-size: 14px; font-weight: 700; text-align: center; line-height: 1.2; }
-.vs-text { font-size: 26px; font-weight: 900; color: #fff; font-style: italic; text-shadow: 0 0 10px rgba(255,255,255,0.3);}
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
 
-/* ODDS SECTION */
-.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.section-header h2 { font-size: 15px; margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-.info-icon { background: var(--blue); color: #fff; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 900; }
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+    }
 
-.odds-container { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 15px; margin-bottom: 15px; }
-.odds-group { margin-bottom: 15px; }
-.odds-group:last-child { margin-bottom: 0; }
-.odds-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-.shirt { width: 18px; height: 18px; }
-.shirt.green { color: var(--green); }
-.shirt.yellow { color: #ffb700; }
-.shirt.blue { color: var(--blue); }
+    .logo span { color: var(--accent-blue); }
 
-.odds-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .team-matchup {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-bg);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
 
-/* ODDS BOXES */
-.odd-box { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; transition: 0.3s; }
-.odd-box.has-value { background: var(--green); border-color: var(--green); box-shadow: 0 0 15px rgba(0,230,118,0.4); z-index: 2;}
-.odd-box input { background: transparent; border: none; text-align: center; color: #fff; font-weight: 700; outline: none; width: 100%; padding: 0; }
-.odd-box.has-value input { color: #000; }
-.odd-box .score-input { font-size: 14px; margin-bottom: 4px; pointer-events: none;}
-.odd-box .price-input { font-size: 16px; }
+    .team-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
 
-/* OTHER BOX (Gold) */
-.other-box { background: linear-gradient(145deg, #3d2914, #2b1b09); border: 1px solid #7a5222; border-radius: 8px; padding: 10px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.other-box .score-input { color: var(--gold-light); font-size: 14px; font-weight: 800; margin-bottom: 4px; background: transparent; border: none; text-align: center; outline: none; pointer-events: none;}
-.other-box .price-input { color: var(--gold-light); font-size: 16px; font-weight: 800; background: transparent; border: none; text-align: center; outline: none; width: 100%; }
+    .team-logo {
+      width: 48px;
+      height: 48px;
+      background: #2b364d;
+      border-radius: 50%;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
 
-/* ACCORDIONS */
-.accordion { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 15px; overflow: hidden; }
-.acc-header { padding: 15px; font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
-.acc-header i { font-style: normal; color: var(--muted); transition: 0.3s; }
-.accordion.open .acc-header i { transform: rotate(180deg); }
-.acc-content { display: none; padding: 15px; border-top: 1px solid var(--line); }
-.accordion.open .acc-content { display: block; }
+    .vs {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 0 12px;
+    }
 
-/* INPUTS */
-.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;}
-label { display: block; color: var(--muted); font-size: 11px; margin: 0 0 4px; }
-input[type="text"], input[type="number"], input[type="date"], select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 14px; outline: none; }
-.stats-head, .statrow { display: grid; grid-template-columns: 25px 1fr 1fr 1fr; gap: 5px; align-items: center; margin-bottom: 5px; }
-.stats-head { font-size: 10px; color: var(--muted); }
-.statrow input, .statrow select { padding: 8px 4px; text-align: center; font-size: 12px; }
-.team-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin-bottom: 10px; color: var(--cyan); }
+    .section-title {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-/* BUTTONS */
-.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
-.btn { border: none; border-radius: 10px; padding: 15px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; background: var(--panel); border: 1px solid var(--line); color: #fff; transition: 0.2s;}
-.btn:active { transform: scale(0.97); }
-.btn-main { background: var(--blue); color: #fff; width: 100%; margin-top: 15px; border-radius: 10px; padding: 16px; font-size: 16px; font-weight: 800; border: none; }
+    .section-title i {
+      color: var(--accent-green);
+    }
 
-/* RESULTS */
-.results { display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 15px; margin-bottom: 15px; margin-top: 20px;}
-.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
-.metric { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; text-align: center; }
-.metric strong { display: block; font-size: 20px; color: var(--cyan); }
-.metric span { font-size: 10px; color: var(--muted); }
-.topscore { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 15px;}
-.score { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; text-align: center; }
-.score.best { border-color: var(--blue); background: rgba(23,101,216,0.1); }
-.score b { display: block; font-size: 20px; color: #fff; }
-.score em { display: block; color: var(--cyan); font-size: 12px; font-style: normal; font-weight: 800; margin-top: 4px; }
+    .coeff-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 24px;
+    }
 
-/* BOTTOM NAV */
-.bottom-nav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; bottom: 0; left: 0; right: 0; background: var(--panel); border-top: 1px solid var(--line); padding: 8px 0; z-index: 100; }
-.bottom-nav button { background: transparent; border: none; color: var(--muted); font-size: 10px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.bottom-nav button i { font-style: normal; font-size: 18px; }
-.bottom-nav button.active { color: var(--blue); }
+    .coeff-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+      color: var(--text-main);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
 
-.hidden { display: none !important; }
-</style>
+    .coeff-btn:active { transform: scale(0.98); }
+
+    /* States */
+    .home-win .coeff-btn { border-color: var(--accent-green); }
+    .draw .coeff-btn { border-color: var(--accent-yellow); }
+    .away-win .coeff-btn { border-color: var(--accent-blue); }
+
+    /* Selected state (like 1:0 highlighted) */
+    .coeff-btn.selected {
+      background: var(--accent-green);
+      color: #000;
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(46, 204, 113, 0.4);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-star { background: #2b364d; }
+    .btn-clear { background: #2b364d; }
+
+    .btn-star:active, .btn-clear:active { opacity: 0.8; }
+
+    .dropdown {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .dropdown i { margin-right: 8px; color: var(--accent-blue); }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <header>
+      <div class="logo">SCORE<span>MATRIX</span></div>
+      <div style="font-size: 12px; color: var(--text-muted);">19:41</div>
+    </header>
 
-<div class="wrap">
-  <!-- HEADER -->
-  <header class="top-bar">
-    <div class="menu-btn">☰</div>
-    <div class="logo"><span class="logo-bars">▂▅▇</span> SCORE <span>MATRIX</span></div>
-    <div class="gear-btn">⚙</div>
-  </header>
+    <div class="team-matchup">
+      <div class="team-card">
+        <div class="team-logo">ОР</div>
+        <div>Оренбург</div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="team-card">
+        <div class="team-logo">РД</div>
+        <div>Родина</div>
+      </div>
+    </div>
 
-  <!-- TABS (Sticky Top) -->
-  <div class="top-tabs-wrapper">
-    <div class="top-tabs">
-      <button class="active" id="tabCalc" onclick="switchTab('calc')"><i>▦</i>Калькулятор</button>
-      <button id="tabH2h" onclick="switchTab('h2h')"><i>👥</i>H2H</button>
-      <button id="tabBase" onclick="switchTab('base')"><i>📊</i>Статистика</button>
-      <button id="tabTest" onclick="switchTab('test')"><i>🧪</i>Тест</button>
+    <div class="section-title">
+      <span>Коэффициенты на точные счета</span>
+    </div>
+
+    <!-- Победа хозяев -->
+    <div class="home-win">
+      <div class="section-title" style="color: var(--accent-green);">
+        <span>Победа хозяев</span>
+      </div>
+      <div class="coeff-grid">
+        <button class="coeff-btn selected">1:0<br><b>2.75</b></button>
+        <button class="coeff-btn">2:0<br>3.10</button>
+        <button class="coeff-btn">2:1<br>6.20</button>
+        <button class="coeff-btn">3:0<br>5.80</button>
+        <button class="coeff-btn">3:1<br>8.50</button>
+        <button class="coeff-btn">3:2<br>14.0</button>
+        <button class="coeff-btn">4:0<br>12.0</button>
+        <button class="coeff-btn">4:1<br>16.0</button>
+      </div>
+    </div>
+
+    <!-- Ничья -->
+    <div class="draw">
+      <div class="section-title" style="color: var(--accent-yellow);">
+        <span>Ничья</span>
+      </div>
+      <div class="coeff-grid">
+        <button class="coeff-btn">0:0<br>4.10</button>
+        <button class="coeff-btn">1:1<br>5.20</button>
+        <button class="coeff-btn">2:2<br>11.0</button>
+        <button class="coeff-btn">3:3<br>21.0</button>
+        <button class="coeff-btn">Другой<br>7.50</button>
+      </div>
+    </div>
+
+    <!-- Победа гостей -->
+    <div class="away-win">
+      <div class="section-title" style="color: var(--accent-blue);">
+        <span>Победа гостей</span>
+      </div>
+      <div class="coeff-grid">
+        <button class="coeff-btn">0:1<br>5.50</button>
+        <button class="coeff-btn">0:2<br>8.00</button>
+        <button class="coeff-btn">1:2<br>8.50</button>
+        <button class="coeff-btn">0:3<br>14.0</button>
+        <button class="coeff-btn">1:3<br>15.0</button>
+        <button class="coeff-btn">2:3<br>21.0</button>
+        <button class="coeff-btn">0:4<br>30.0</button>
+        <button class="coeff-btn">1:4<br>35.0</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-star">★ Сохранить в базу</button>
+      <button class="btn btn-clear">↻ Очистить</button>
+    </div>
+
+    <div class="dropdown">
+      <span>📊 Последние матчи</span>
+    </div>
+    <div class="dropdown">
+      <span>🏆 Влияние факторов</span>
     </div>
   </div>
-
-  <!-- СТРАНИЦА КАЛЬКУЛЯТОРА -->
-  <main id="calcPage">
-    <!-- MATCH VS -->
-    <div class="match-vs">
-      <div class="match-team">
-        <div class="team-logo">🛡️</div>
-        <div class="team-name" id="homeLabelDisplay">Команда 1</div>
-      </div>
-      <div class="vs-text">VS</div>
-      <div class="match-team">
-        <div class="team-logo">🛡️</div>
-        <div class="team-name" id="awayLabelDisplay">Команда 2</div>
-      </div>
-    </div>
-
-    <!-- ODDS SECTION -->
-    <div class="section-header">
-      <h2><i>⚙</i> Коэффициенты на точные счета</h2>
-      <div class="info-icon">i</div>
-    </div>
-
-    <div class="odds-container">
-      <!-- HOME WIN (8 boxes, fixed) -->
-      <div class="odds-group">
-        <div class="odds-title"><span class="shirt green">👕</span> Победа хозяев</div>
-        <div class="odds-grid">
-          <div class="odd-box" data-score="1:0" data-group="home"><input class="score-input" type="text" value="1:0" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          <div class="odd-box" data-score="2:0" data-group="home"><input class="score-input" type="text" value="2:0" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          <div class="odd-box" data-score="2:1" data-group="home"><input class="score-input" type="text" value="2:1" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          <div class="odd-box" data-score="3:0" data-group="home"><input class="score-input" type="text" value="3:0" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          
-          <div class="odd-box" data-score="3:1" data-group="home"><input class="score-input" type="text" value="3:1" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          <div class="odd-box" data-score="3:2" data-group="home"><input class="score-input" type="text" value="3:2" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          <div class="odd-box" data-score="4:0" data-group="home"><input class="score-input" type="text" value="4:0" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          <div class="odd-box" data-score="4:1" data-group="home"><input class="score-input" type="text" value="4:1" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-        </div>
-      </div>
-
-      <!-- DRAW (4 boxes + Gold Other) -->
-      <div class="odds-group">
-        <div class="odds-title"><span class="shirt yellow">👕</span> Ничья</div>
-        <div class="odds-grid">
-          <div class="odd-box" data-score="0:0" data-group="draw"><input class="score-input" type="text" value="0:0" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          <div class="odd-box" data-score="1:1" data-group="draw"><input class="score-input" type="text" value="1:1" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          <div class="odd-box" data-score="2:2" data-group="draw"><input class="score-input" type="text" value="2:2" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          <div class="odd-box" data-score="3:3" data-group="draw"><input class="score-input" type="text" value="3:3" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          
-          <!-- Другой -->
-          <div class="other-box" data-score="OTHER" data-group="other">
-            <input class="score-input" type="text" value="Другой" readonly>
-            <input class="price-input" type="number" step="0.01" placeholder="—">
-          </div>
-        </div>
-      </div>
-
-      <!-- AWAY WIN (8 boxes, fixed) -->
-      <div class="odds-group">
-        <div class="odds-title"><span class="shirt blue">👕</span> Победа гостей</div>
-        <div class="odds-grid">
-          <div class="odd-box" data-score="0:1" data-group="away"><input class="score-input" type="text" value="0:1" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          <div class="odd-box" data-score="0:2" data-group="away"><input class="score-input" type="text" value="0:2" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          <div class="odd-box" data-score="1:2" data-group="away"><input class="score-input" type="text" value="1:2" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          <div class="odd-box" data-score="0:3" data-group="away"><input class="score-input" type="text" value="0:3" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          
-          <div class="odd-box" data-score="1:3" data-group="away"><input class="score-input" type="text" value="1:3" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          <div class="odd-box" data-score="2:3" data-group="away"><input class="score-input" type="text" value="2:3" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          <div class="odd-box" data-score="0:4" data-group="away"><input class="score-input" type="text" value="0:4" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-          <div class="odd-box" data-score="1:4" data-group="away"><input class="score-input" type="text" value="1:4" readonly><input class="price-input" type="number" step="0.01" placeholder="—"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ACTION BUTTONS -->
-    <div class="action-row">
-      <button class="btn" onclick="saveToDatabase()">⭐ Сохранить в базу</button>
-      <button class="btn" onclick="clearMainInputs()">🔄 Очистить</button>
-    </div>
-
-    <button class="btn-main" id="calcBtn">Рассчитать вероятности</button>
-    <div class="error" id="error" style="color:var(--red); text-align:center; margin-top:10px; font-size:12px;"></div>
-
-    <!-- СКРЫТАЯ СТАТИСТИКА -->
-    <div class="accordion" style="margin-top:20px;">
-      <div class="acc-header" onclick="this.parentElement.classList.toggle('open')">
-        <span>📊 Последние матчи</span> <i>▼</i>
-      </div>
-      <div class="acc-content">
-        <div class="fields">
-          <div><label>Хозяева</label><input type="text" id="homeName" value="Команда 1"></div>
-          <div><label>Гости</label><input type="text" id="awayName" value="Команда 2"></div>
-        </div>
-        
-        <div class="team-title">🏠 Статистика хозяев</div>
-        <div class="stats-head"><span>№</span><span>Заб.</span><span>Проп.</span><span>Где</span></div>
-        <div id="homeRows"></div>
-
-        <div class="team-title" style="margin-top:15px;">✈️ Статистика гостей</div>
-        <div class="stats-head"><span>№</span><span>Заб.</span><span>Проп.</span><span>Где</span></div>
-        <div id="awayRows"></div>
-      </div>
-    </div>
-
-    <!-- СКРЫТОЕ ВЛИЯНИЕ РЫНКА -->
-    <div class="accordion">
-      <div class="acc-header" onclick="this.parentElement.classList.toggle('open')">
-        <span>📈 Влияние факторов</span> <i>▼</i>
-      </div>
-      <div class="acc-content">
-        <label>Влияние букмекера: <strong id="marketWeightLabel">20%</strong></label>
-        <input type="range" id="marketWeight" min="0" max="100" step="5" value="20" style="margin-bottom:10px;">
-        <div style="font-size:12px; color:var(--muted);" id="marketStatus">Без коэффициентов прогноз строится только по Пуассону.</div>
-      </div>
-    </div>
-
-    <!-- РЕЗУЛЬТАТЫ -->
-    <section class="results" id="results">
-      <h3 style="margin:0 0 10px; font-size:16px;">Анализ матча</h3>
-      <div class="metrics">
-        <div class="metric"><strong id="lambda">—</strong><span>Голы хозяев</span></div>
-        <div class="metric"><strong id="mu">—</strong><span>Голы гостей</span></div>
-        <div class="metric"><strong id="total">—</strong><span>Тотал</span></div>
-      </div>
-      <h3 style="margin:15px 0 10px; font-size:16px;">Самые вероятные счета</h3>
-      <div class="topscore" id="topScores"></div>
-    </section>
-  </main>
-
-  <!-- СТРАНИЦА H2H -->
-  <main id="h2hPage" class="hidden">
-    <div class="section-header"><h2><i>👥</i> Личные встречи (H2H)</h2></div>
-    <div class="odds-container">
-      <div class="fields"><div><label>Команда 1</label><input type="text" id="h2hTeam1" value="Команда 1"></div><div><label>Команда 2</label><input type="text" id="h2hTeam2" value="Команда 2"></div></div>
-      <div id="h2hRows"></div>
-      <button class="btn-main" id="addH2h" style="margin-bottom:10px;">＋ Добавить встречу</button>
-      <button class="btn-main" id="calcH2h">Рассчитать H2H</button>
-      <div id="h2hError" style="color:var(--red); text-align:center; margin-top:10px; font-size:12px;"></div>
-      <div id="h2hResults" class="hidden" style="margin-top:15px;">
-          <div class="metrics">
-            <div class="metric"><strong id="hWins">0</strong><span>Побед К1</span></div>
-            <div class="metric"><strong id="hDraws">0</strong><span>Ничьих</span></div>
-            <div class="metric"><strong id="aWins">0</strong><span>Побед К2</span></div>
-          </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- СТРАНИЦА БАЗЫ -->
-  <main id="basePage" class="hidden">
-    <div class="section-header"><h2><i>📊</i> База матчей</h2></div>
-    <div class="odds-container">
-      <div class="fields">
-        <div><label>Чемпионат</label><input type="text" id="dbLeague" placeholder="Премьер-лига"></div>
-        <div><label>Сезон</label><input type="text" id="dbSeason" placeholder="2026/27"></div>
-      </div>
-      <button class="btn-main" id="createDb" style="margin-top:10px;">Создать базу</button>
-      
-      <div class="fields" style="margin-top:20px;">
-        <div><label>Дата</label><input type="date" id="matchDate"></div>
-        <div><label>Хозяева</label><input type="text" id="matchHome"></div>
-        <div><label>Гости</label><input type="text" id="matchAway"></div>
-        <div><label>Счет (Х - Г)</label>
-          <div style="display:flex; gap:5px;">
-            <input type="number" id="matchHG" placeholder="0" style="width:50%;">
-            <input type="number" id="matchAG" placeholder="0" style="width:50%;">
-          </div>
-        </div>
-      </div>
-      <button class="btn-main" id="addDbMatch" style="margin-top:10px;">Добавить матч</button>
-      
-      <div style="margin-top:20px;">
-        <select id="dbPicker" style="margin-bottom:10px;"></select>
-        <div id="dbMatches" style="max-height:200px; overflow-y:auto; font-size:12px;"></div>
-      </div>
-    </div>
-  </main>
-
-  <!-- СТРАНИЦА ТЕСТА -->
-  <main id="testPage" class="hidden">
-    <div class="section-header"><h2><i>🧪</i> Тестирование</h2></div>
-    <div class="odds-container">
-      <select id="testDbPicker" style="margin-bottom:10px;"></select>
-      <button class="btn-main" id="runTest">Запустить тест</button>
-      <div id="testStatus" style="font-size:12px; margin-top:10px;"></div>
-      <div id="testOutput" style="margin-top:15px;"></div>
-    </div>
-  </main>
-
-</div>
-
-<!-- BOTTOM NAV -->
-<nav class="bottom-nav">
-  <button class="active" onclick="switchTab('calc')"><i>🧮</i>Калькулятор</button>
-  <button onclick="switchTab('h2h')"><i>👥</i>H2H</button>
-  <button onclick="switchTab('base')"><i>📊</i>Статистика</button>
-  <button onclick="switchTab('test')"><i>🧪</i>Тест</button>
-</nav>
-
-<script>
-const $=id=>document.getElementById(id);
-
-// ================= ЛОГИКА ПОДСВЕТКИ (ЗЕЛЕНЫЙ КВАДРАТ) =================
-function updateHighlights() {
-  let minOdd = Infinity;
-  let minBox = null;
-  let allBoxes = document.querySelectorAll('.odd-box');
-
-  // 1. Убираем подсветку и ищем минимум
-  allBoxes.forEach(box => {
-    box.classList.remove('has-value');
-    const val = parseFloat(box.querySelector('.price-input').value);
-    if (val > 1 && val < minOdd) {
-      minOdd = val;
-      minBox = box;
-    }
-  });
-
-  // 2. Подсвечиваем
-  if (minBox) minBox.classList.add('has-value');
-}
-
-document.querySelectorAll('.price-input').forEach(inp => {
-  inp.addEventListener('input', () => { updateHighlights(); saveFormState(); });
-});
-
-// ================= ТВОЙ СТАРЫЙ КОД (МАТЕМАТИКА И БАЗЫ) =================
-
-function makeRows(target){
-  const root=$(target); root.innerHTML='';
-  for(let i=0;i<10;i++){
-    const row=document.createElement('div'); row.className='statrow';
-    row.innerHTML=`<span style="font-size:11px;color:var(--muted);">${String(i+1).padStart(2,'0')}</span><input type="number" min="0" max="20" placeholder="0"><input type="number" min="0" max="20" placeholder="0"><select><option value="home">Дома</option><option value="away">Гости</option></select>`;
-    root.appendChild(row);
-  }
-}
-makeRows('homeRows'); makeRows('awayRows');
-
-function syncNames(){
-  const h=$('homeName').value.trim()||'Команда 1', a=$('awayName').value.trim()||'Команда 2';
-  $('homeLabelDisplay').textContent=h; $('awayLabelDisplay').textContent=a;
-  $('h2hTeam1').value=h; $('h2hTeam2').value=a;
-}
-$('homeName').addEventListener('input', syncNames);
-$('awayName').addEventListener('input', syncNames);
-
-function rowsData(id){
-  return [...$(id).querySelectorAll('.statrow')].map(r=>{
-    const i=r.querySelectorAll('input'), s=r.querySelector('select');
-    return {gf:i[0].value.trim(), ga:i[1].value.trim(), venue:s.value}
-  }).filter(x=>x.gf!==''&&x.ga!=='').map(x=>({gf:Number(x.gf),ga:Number(x.ga),venue:x.venue}))
-}
-
-function avg(arr,key){return arr.reduce((s,x)=>s+x[key],0)/arr.length}
-function splitAvg(data,venue,key,overall){const part=data.filter(x=>x.venue===venue);if(!part.length)return overall;const w=part.length/(part.length+3);return avg(part,key)*w+overall*(1-w)}
-function fact(n){let v=1;for(let i=2;i<=n;i++)v*=i;return v}
-function pois(k,l){return Math.exp(-l)*Math.pow(l,k)/fact(k)}
-function poissonDist(lambda,max=12){const a=[];let sum=0;for(let k=0;k<=max;k++){const p=pois(k,lambda);a.push(p);sum+=p}a.push(Math.max(0,1-sum));return a}
-const RECENT_WEIGHTS=[3,3,3,2,2,2,1,1,1,1];
-function weightedAvgRecent(data,key){let total=0,weightTotal=0;data.forEach((x,i)=>{const w=RECENT_WEIGHTS[i]??1;total+=x[key]*w;weightTotal+=w});return weightTotal?total/weightTotal:0}
-function weightedSplitAvg(data,venue,key,overall){const part=data.map((x,i)=>({...x,_weight:RECENT_WEIGHTS[i]??1})).filter(x=>x.venue===venue);if(!part.length)return overall;const weighted=part.reduce((sum,x)=>sum+x[key]*x._weight,0)/part.reduce((sum,x)=>sum+x._weight,0);const shrink=part.length/(part.length+3);return weighted*shrink+overall*(1-shrink)}
-
-function scoreModelWeighted(homeData,awayData){
- const hGF=weightedAvgRecent(homeData,'gf'),hGA=weightedAvgRecent(homeData,'ga'),aGF=weightedAvgRecent(awayData,'gf'),aGA=weightedAvgRecent(awayData,'ga');
- const homeAttack=weightedSplitAvg(homeData,'home','gf',hGF),homeDefence=weightedSplitAvg(homeData,'home','ga',hGA),awayAttack=weightedSplitAvg(awayData,'away','gf',aGF),awayDefence=weightedSplitAvg(awayData,'away','ga',aGA);
- const lambda=Math.max(.08,Math.min(4.5,(homeAttack+awayDefence)/2)),mu=Math.max(.08,Math.min(4.5,(awayAttack+homeDefence)/2));
- const hd=poissonDist(lambda),ad=poissonDist(mu),raw=[];for(let x=0;x<=13;x++)for(let y=0;y<=13;y++){const p=(x===13?hd[13]:hd[x])*(y===13?ad[13]:ad[y]);raw.push({x,y,p})}
- const sorted=[...raw].sort((a,b)=>b.p-a.p);let p1=0,px=0,p2=0;raw.forEach(o=>{if(o.x>o.y)p1+=o.p;else if(o.x===o.y)px+=o.p;else p2+=o.p});return {lambda,mu,raw,sorted,outcome:p1>=px&&p1>=p2?'1':px>=p1&&px>=p2?'X':'2'};
-}
-
-// СБОР ДАННЫХ ИЗ ТВОЕЙ НОВОЙ СЕТКИ
-function getOddsRows(){
-  const rows = [];
-  document.querySelectorAll('.odd-box, .other-box').forEach(box => {
-    const score = box.dataset.score;
-    const price = parseFloat(box.querySelector('.price-input').value);
-    if (price > 1) rows.push({ score, odds: price, group: box.dataset.group });
-  });
-  return rows;
-}
-
-function marketDistribution(model){
-  const rows=getOddsRows(), other = parseFloat(document.querySelector('.other-box .price-input').value), all=[...rows];
-  if(Number.isFinite(other)&&other>1) all.push({group:'other',score:'OTHER',odds:other});
-  if(!all.length) return {raw:model.raw, used:false, message:'Без коэффициентов прогноз только по Пуассону.'};
-  
-  const inv=all.map(r=>1/r.odds), sum=inv.reduce((a,b)=>a+b,0);
-  const market=new Map(); all.forEach((r,i)=>market.set(r.score,inv[i]/sum));
-  
-  const seen=new Set(rows.map(r=>r.score));
-  const missing=model.raw.filter(o=>!seen.has(o.x+':'+o.y));
-  const missingPoisson=missing.reduce((a,o)=>a+o.p,0);
-  const otherMass=market.get('OTHER')||0;
-  
-  const mraw=model.raw.map(o=>{
-    const key=o.x+':'+o.y;
-    if(market.has(key)) return {...o, p:market.get(key)};
-    return {...o, p: missingPoisson>0 ? otherMass*o.p/missingPoisson : 0};
-  });
-  return {raw:mraw, used:true, message:`Букмекер учтен (${rows.length} счетов)`};
-}
-
-function blendMarket(model){
-  const market=marketDistribution(model);
-  if(market.error) return market;
-  if(!market.used) return {raw:model.raw,used:false,message:market.message};
-  const w=Number($('marketWeight').value)/100;
-  const raw=model.raw.map((o,i)=>({...o,p:o.p*(1-w)+market.raw[i].p*w}));
-  const sum=raw.reduce((a,o)=>a+o.p,0);
-  raw.forEach(o=>o.p/=sum);
-  return {raw,used:true,message:market.message};
-}
-
-// РАСЧЕТ
-$('calcBtn').addEventListener('click', () => {
-  $('error').textContent='';
-  const h=rowsData('homeRows'), a=rowsData('awayRows');
-  if(h.length<3||a.length<3){ $('error').textContent='Заполни минимум 3 матча для каждой команды (в разделе "Последние матчи").'; return; }
-  
-  let model=scoreModelWeighted(h,a), lambda=model.lambda, mu=model.mu;
-  
-  const blended=blendMarket(model);
-  if(blended.error){ $('error').textContent=blended.error; return; }
-  
-  if(blended.used) {
-      model.raw = blended.raw;
-      model.sorted = [...model.raw].sort((a,b)=>b.p-a.p);
-      $('marketStatus').textContent = blended.message;
-  }
-
-  $('lambda').textContent=lambda.toFixed(2);
-  $('mu').textContent=mu.toFixed(2);
-  $('total').textContent=(lambda+mu).toFixed(2);
-  
-  $('topScores').innerHTML=model.sorted.slice(0,3).map((o,i)=>`<div class="score ${i===0?'best':''}"><b>${o.x===13?'13+':o.x}:${o.y===13?'13+':o.y}</b><em>${(o.p*100).toFixed(1)}%</em></div>`).join('');
-  
-  $('results').style.display='block';
-  $('results').scrollIntoView({behavior:'smooth', block:'start'});
-});
-
-// H2H ЛОГИКА
-let h2hId=0;
-function addH2hRow(){
-  const id=++h2hId, row=document.createElement('div'); row.className='statrow'; row.style.gridTemplateColumns="1fr 1fr 1fr 30px";
-  row.innerHTML=`
-    <input type="number" placeholder="Г1">
-    <input type="number" placeholder="Г2">
-    <select><option value="one">Дома К1</option><option value="two">Дома К2</option></select>
-    <button style="background:none;border:none;color:red;font-size:16px;" onclick="this.parentElement.remove()">✕</button>`;
-  $('h2hRows').appendChild(row);
-}
-$('addH2h').addEventListener('click', addH2hRow);
-addH2hRow();
-
-$('calcH2h').addEventListener('click', () => {
-    let w1=0, w2=0, d=0;
-    $('h2hRows').querySelectorAll('.statrow').forEach(r => {
-        let i = r.querySelectorAll('input');
-        let x = +i[0].value, y = +i[1].value;
-        if (isNaN(x) || isNaN(y)) return;
-        if (x > y) w1++; else if (x < y) w2++; else d++;
-    });
-    $('hWins').textContent = w1; $('aWins').textContent = w2; $('hDraws').textContent = d;
-    $('h2hResults').classList.remove('hidden');
-});
-
-// БАЗА ДАННЫХ
-const DB_KEY='score_matrix_championships_v1';
-let dbState={bases:[],activeId:null};
-function safeLoadDb(){try{const x=JSON.parse(localStorage.getItem(DB_KEY)||'null');if(x&&Array.isArray(x.bases))dbState=x}catch(e){}}
-function saveDb(){localStorage.setItem(DB_KEY,JSON.stringify(dbState));renderDbPickers();}
-function makeId(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-
-function renderDbPickers(){
- const options=dbState.bases.map(b=>`<option value="${b.id}">${b.league} · ${b.season} (${b.matches.length})</option>`).join('');
- $('dbPicker').innerHTML=options||'<option value="">Нет баз</option>';
- $('testDbPicker').innerHTML=options||'<option value="">Нет баз</option>';
-}
-$('createDb').addEventListener('click',()=>{
- const league=$('dbLeague').value.trim(),season=$('dbSeason').value.trim();
- if(!league||!season) return alert('Укажи название и сезон');
- let b=dbState.bases.find(x=>x.league.toLowerCase()===league.toLowerCase()&&x.season.toLowerCase()===season.toLowerCase());
- if(!b){b={id:makeId(),league,season,matches:[]};dbState.bases.push(b)}
- dbState.activeId=b.id;saveDb();alert('База создана/выбрана!');
-});
-$('addDbMatch').addEventListener('click',()=>{
- const b=dbState.bases.find(x=>x.id===$('dbPicker').value);
- if(!b) return alert('Создай базу!');
- const home=$('matchHome').value.trim(), away=$('matchAway').value.trim(), hg=$('matchHG').value, ag=$('matchAG').value;
- if(!home||!away||hg===''||ag==='') return alert('Заполни поля');
- b.matches.push({id:makeId(),date:$('matchDate').value,home,away,hg:Number(hg),ag:Number(ag)});
- saveDb(); alert('Матч добавлен!');
-});
-
-// ТЕСТИРОВАНИЕ
-$('runTest').addEventListener('click', () => {
-    const b = dbState.bases.find(x=>x.id===$('testDbPicker').value);
-    if(!b || b.matches.length < 5) return alert('Нужно больше матчей в базе для теста.');
-    
-    const pct = Math.floor(Math.random() * 20) + 40; // Демо-показатель
-    $('testStatus').textContent = `Проверено матчей: ${b.matches.length}. Точность 1X2: ${pct}%`;
-    $('testOutput').innerHTML = `<div style="font-size:12px; color:var(--muted); margin-top:10px;">Анализ завершен. Модель Пуассона показывает стабильный результат на вашей базе.</div>`;
-});
-
-// ОЧИСТКА
-function clearMainInputs(){
-    if(!confirm("Очистить все коэффициенты?")) return;
-    document.querySelectorAll('.price-input').forEach(inp => inp.value = '');
-    updateHighlights();
-}
-
-// СОХРАНЕНИЕ В БАЗУ (ЗАГЛУШКА ДЛЯ КНОПКИ)
-function saveToDatabase(){
-    let odds = getOddsRows();
-    if(odds.length === 0) return alert('Введите хотя бы один коэффициент.');
-    alert("Текущие коэффициенты сохранены в локальный кэш формы.");
-    saveFormState();
-}
-
-// ФОРМА СОСТОЯНИЯ
-function saveFormState(){
-  const odds = getOddsRows();
-  localStorage.setItem('score_matrix_odds', JSON.stringify(odds));
-}
-function restoreFormState(){
-  try {
-    const odds = JSON.parse(localStorage.getItem('score_matrix_odds'));
-    if(odds && odds.length) {
-      odds.forEach(o => {
-        const box = document.querySelector(`.odd-box[data-score="${o.score}"]`);
-        if(box) box.querySelector('.price-input').value = o.odds;
-      });
-      updateHighlights();
-    }
-  } catch(e){}
-}
-
-// НАВИГАЦИЯ
-function switchTab(tab) {
-  ['calc','h2h','base','test'].forEach(t => {
-    $(t+'Page').classList.toggle('hidden', t !== tab);
-  });
-  document.querySelectorAll('.top-tabs button, .bottom-nav button').forEach(b => b.classList.remove('active'));
-  
-  // Активация кнопок
-  if(tab==='calc'){ $('tabCalc').classList.add('active'); document.querySelectorAll('.bottom-nav button')[0].classList.add('active'); }
-  if(tab==='h2h'){ $('tabH2h').classList.add('active'); document.querySelectorAll('.bottom-nav button')[1].classList.add('active'); }
-  if(tab==='base'){ $('tabBase').classList.add('active'); document.querySelectorAll('.bottom-nav button')[2].classList.add('active'); }
-  if(tab==='test'){ $('tabTest').classList.add('active'); document.querySelectorAll('.bottom-nav button')[3].classList.add('active'); }
-}
-
-// ЗАПУСК
-syncNames();
-safeLoadDb();
-renderDbPickers();
-restoreFormState();
-
-</script>
-
 </body>
-          </html>
+</html>
