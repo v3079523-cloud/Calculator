@@ -6,45 +6,39 @@
 <title>⚽ Калькулятор футбола</title>
 <style>
 :root{
-  --glass:rgba(10,20,45,.72); --glass2:rgba(10,20,45,.55);
-  --border:rgba(120,190,255,.28); --text:#eaf3ff; --muted:#9db8d8;
-  --dark:#06122e; --pill:#1b5ed8; --acc:#29b6ff; --accStrong:#0d6efd;
-  --green:#4ade80; --red:#ff5470;
+  --glass:rgba(10,20,45,.72); --border:rgba(120,190,255,.28);
+  --text:#eaf3ff; --muted:#9db8d8; --acc:#29b6ff; --green:#4ade80; --red:#ff5470;
 }
 *{box-sizing:border-box;margin:0;padding:0;max-width:100%}
-html{scroll-behavior:smooth}
 body{
   font-family:'Segoe UI',system-ui,Arial,sans-serif;color:var(--text);min-height:100vh;
-  background:linear-gradient(160deg,#06122e 0%,#0b2a5e 55%,#06122e 100%);
+  background:
+    radial-gradient(ellipse 40% 22% at 18% 6%, rgba(190,230,255,.28), transparent 70%),
+    radial-gradient(ellipse 40% 22% at 82% 6%, rgba(190,230,255,.25), transparent 70%),
+    radial-gradient(ellipse 90% 30% at 50% 104%, rgba(24,160,70,.30), transparent 75%),
+    linear-gradient(180deg,#010514 0%,#04123a 38%,#072458 62%,#05336b 78%,#032a17 100%);
   background-attachment:fixed;
 }
-body.bgimg{
-  background:
-    linear-gradient(180deg, rgba(6,18,46,.55) 0%, rgba(6,18,46,.35) 40%, rgba(6,18,46,.75) 100%),
-    url('bg.jpg') center / cover no-repeat fixed;
-}
 .topbar{
-  background:rgba(4,10,28,.75);backdrop-filter:blur(10px);color:#fff;padding:14px 16px;
-  box-shadow:0 2px 14px rgba(0,0,0,.5);position:sticky;top:0;z-index:5;
-  border-bottom:1px solid rgba(80,160,255,.25);
+  background:rgba(4,10,28,.85);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5;
+  border-bottom:1px solid rgba(0,198,255,.35);box-shadow:0 2px 18px rgba(0,140,255,.25);
 }
-.topbar h1{font-size:1.2rem;text-align:center;text-shadow:0 0 14px rgba(60,170,255,.55)}
+.topbar h1{font-size:1.2rem;text-align:center;text-shadow:0 0 14px rgba(0,190,255,.55)}
 .wrap{max-width:860px;margin:0 auto;padding:14px 12px 60px}
 .tabs{display:flex;gap:8px;justify-content:center;margin:16px 0 18px;flex-wrap:wrap}
 .tab{
-  display:flex;align-items:center;gap:8px;
-  padding:11px 20px;border-radius:14px;border:1px solid rgba(120,190,255,.35);
-  background:rgba(8,16,40,.6);color:#cfe2ff;font-weight:700;cursor:pointer;font-size:.98rem;transition:.2s;
+  display:flex;align-items:center;gap:7px;
+  padding:11px 18px;border-radius:14px;border:1px solid rgba(120,190,255,.35);
+  background:rgba(8,16,40,.7);color:#cfe2ff;font-weight:700;cursor:pointer;font-size:.98rem;transition:.2s;
 }
-.tab .ic{font-size:1.15rem}
 .tab.on{
   background:linear-gradient(180deg,#1257d8,#0a3aa8);color:#fff;border-color:rgba(120,200,255,.7);
   box-shadow:0 0 18px rgba(60,160,255,.6), inset 0 0 10px rgba(120,200,255,.25);
 }
 .card{
-  background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--border);
+  background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--border);
   border-radius:16px;padding:16px;margin-bottom:16px;
-  box-shadow:0 6px 24px rgba(0,0,0,.45), inset 0 1px 0 rgba(140,200,255,.12);
+  box-shadow:0 6px 24px rgba(0,0,0,.45);
 }
 .card h2{font-size:1.08rem;margin-bottom:12px;color:#fff;text-shadow:0 0 10px rgba(60,160,255,.35)}
 label{display:block;font-size:.83rem;color:var(--muted);margin:10px 0 4px}
@@ -52,96 +46,77 @@ select,input{
   width:100%;padding:9px 10px;border-radius:10px;border:1px solid rgba(120,180,255,.35);
   background:rgba(6,14,36,.65);color:var(--text);font-size:1rem;outline:none;
 }
-select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 8px rgba(41,182,255,.4)}
+select:focus,input:focus{border-color:var(--acc)}
 select option{background:#0a1a3e;color:#eaf3ff}
-.newteam{margin-top:6px}
 button{
   padding:10px 18px;border:none;border-radius:12px;cursor:pointer;font-weight:800;font-size:.95rem;
-  color:#fff;transition:.2s;
-  background:linear-gradient(180deg,#1b6bff,#0a3fd0);
+  color:#fff;transition:.2s;background:linear-gradient(180deg,#1b6bff,#0a3fd0);
   box-shadow:0 3px 14px rgba(27,107,255,.45);
 }
 button:hover{filter:brightness(1.15)}
-button:active{transform:scale(.97)}
-button.sec{
-  background:rgba(20,40,90,.55);border:1px solid rgba(120,190,255,.4);color:#dceaff;
-  box-shadow:none;
-}
-button.dan{
-  background:rgba(70,10,30,.55);border:1px solid rgba(255,90,120,.5);color:#ffb9c8;
-  box-shadow:none;
-}
+button.sec{background:rgba(20,40,90,.55);border:1px solid rgba(120,190,255,.4);color:#dceaff;box-shadow:none}
+button.dan{background:rgba(70,10,30,.55);border:1px solid rgba(255,90,120,.5);color:#ffb9c8;box-shadow:none}
 button.small{padding:6px 12px;font-size:.85rem}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
 .row>div{flex:1;min-width:0}
-.mform{display:grid;grid-template-columns:70px 1fr 110px 1fr;gap:8px;align-items:start}
-.mform .score2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.mform .mfbtn{grid-column:1/-1}
-.mform .mfbtn button{width:100%}
-@media(max-width:620px){
-  .mform{grid-template-columns:1fr 1fr}
-  .mform .mfscore{grid-column:1/-1}
-  .mform .mfbtn{grid-column:1/-1}
-}
-.bform{display:flex;flex-direction:column;gap:10px}
-.bform .brow{display:flex;gap:10px;flex-wrap:wrap}
-.bform input[type=file]{padding:7px 8px;font-size:.9rem;color:var(--muted)}
-.badge{display:inline-block;padding:10px 18px;border-radius:12px;font-weight:800;font-size:1.02rem;margin:6px 6px 0 0}
-.b-green{background:rgba(20,80,45,.55);color:#7dffb0;border:1px solid rgba(74,222,128,.55)}
-.b-yellow{background:rgba(90,70,10,.55);color:#ffe08a;border:1px solid rgba(250,204,21,.5)}
-.b-red{background:rgba(90,15,30,.55);color:#ff9db1;border:1px solid rgba(255,84,112,.5)}
-.pcards{display:flex;flex-wrap:wrap;gap:0}
-.pcard{
-  flex:0 0 auto;background:rgba(12,26,58,.75);border:1px solid var(--border);border-radius:12px;
-  padding:12px 16px;text-align:center;margin:6px 6px 0 0;min-width:104px;
-}
-.pcard .v{font-size:1.3rem;font-weight:800;color:#fff}
-.pcard .l{font-size:.8rem;color:var(--muted)}
-.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
-.tbl{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
-.tbl th,.tbl td{padding:8px;border-bottom:1px solid rgba(120,180,255,.15);text-align:left;overflow-wrap:anywhere}
-.tbl th{color:var(--muted);font-weight:600;white-space:nowrap}
-.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
-.league-card{
-  background:rgba(12,26,58,.75);border:1px solid var(--border);border-radius:12px;padding:14px;
-  margin-bottom:10px;cursor:pointer;transition:.2s;display:flex;justify-content:space-between;
-  align-items:center;gap:10px;
-}
-.league-card:hover{border-color:var(--acc);box-shadow:0 0 12px rgba(41,182,255,.35)}
-.match-row{
-  background:rgba(12,26,58,.7);border:1px solid rgba(120,180,255,.18);border-radius:10px;
-  padding:8px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;
-  gap:8px;flex-wrap:nowrap;font-size:.95rem;
-}
-.match-row .mtext{flex:1;min-width:0;overflow-wrap:anywhere}
-.match-row .mdel{flex:0 0 auto}
-.tour-head{
-  margin:14px 0 6px;display:flex;justify-content:space-between;align-items:center;
-  background:rgba(20,45,100,.5);border:1px solid rgba(120,190,255,.3);border-radius:10px;padding:8px 12px;
-}
-.tour-head .tname{color:#fff}
-.tour-head .tcount{font-size:.85rem;color:var(--muted);font-weight:600}
-.qrow{display:grid;grid-template-columns:1fr 44px 44px 1fr;gap:6px;margin-bottom:6px;align-items:start}
 .muted{color:var(--muted);font-size:.88rem;margin-top:6px}
 .hidden{display:none}
 .back{margin-bottom:12px}
+
+/* Сетка карточек команд */
+.team-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:420px){.team-grid{grid-template-columns:1fr}}
+.team-card{
+  background:rgba(12,26,58,.75);border:1px solid var(--border);border-radius:14px;
+  padding:16px 12px;text-align:center;cursor:pointer;transition:.2s;
+}
+.team-card:hover{border-color:var(--acc);box-shadow:0 0 14px rgba(41,182,255,.35)}
+.team-card .ticon{font-size:1.9rem;margin-bottom:8px}
+.team-card .tname{font-weight:800;font-size:1rem;color:#fff;overflow-wrap:anywhere}
+.team-card .tcount{font-size:.83rem;color:var(--muted);margin-top:4px}
+.team-card .topen{
+  display:inline-block;margin-top:10px;padding:5px 14px;border-radius:14px;
+  background:rgba(41,182,255,.18);border:1px solid rgba(41,182,255,.5);
+  color:#9fdcff;font-size:.83rem;font-weight:700;
+}
+
+/* История матчей команды */
+.hist-card{
+  background:rgba(12,26,58,.7);border:1px solid rgba(120,180,255,.2);border-radius:12px;
+  padding:12px 14px;margin-bottom:10px;
+}
+.hist-card .htop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hist-card .hteam{font-weight:800;color:#fff;overflow-wrap:anywhere}
+.hist-card .hbadge{padding:3px 12px;border-radius:12px;font-size:.78rem;font-weight:700;flex:0 0 auto}
+.hb-home{background:rgba(74,222,128,.16);color:#7dffb0;border:1px solid rgba(74,222,128,.5)}
+.hb-away{background:rgba(120,180,255,.14);color:#bfe0ff;border:1px solid rgba(120,180,255,.45)}
+.hist-card .hscore{font-size:1.6rem;font-weight:800;color:#fff;margin:6px 0 2px}
+.hist-card .hsub{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
+.hist-card .hdel{flex:0 0 auto}
+
+/* Форма добавления матча */
+.venue{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.venue-card{
+  background:rgba(12,26,58,.7);border:2px solid rgba(120,190,255,.3);border-radius:14px;
+  padding:16px 10px;text-align:center;cursor:pointer;transition:.2s;
+}
+.venue-card .vic{font-size:1.7rem;margin-bottom:6px}
+.venue-card .vt{font-weight:800;color:#fff;font-size:1rem}
+.venue-card .vs{margin-top:6px;font-size:.85rem;color:var(--muted)}
+.venue-card.on{border-color:var(--acc);box-shadow:0 0 14px rgba(41,182,255,.4)}
+.venue-card.on .vs{color:#9fdcff;background:rgba(41,182,255,.16);display:inline-block;padding:2px 14px;border-radius:12px}
+.score-big{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.score-big input{font-size:2rem;font-weight:800;text-align:center;padding:8px 4px}
+.score-big .colon{font-size:1.6rem;color:var(--muted)}
 </style>
 </head>
 <body>
-<script>
-/* Фон-картинка: если bg.jpg доступна — включаем её */
-(function(){
-  var img=new Image();
-  img.onload=function(){ document.body.classList.add('bgimg'); };
-  img.src='bg.jpg';
-})();
-</script>
 <div class="topbar"><h1>⚽ Калькулятор футбола</h1></div>
 <div class="wrap">
 <div class="tabs">
-  <button class="tab on" id="tabCalc" onclick="showTab('calc')"><span class="ic">🧮</span> Калькулятор</button>
-  <button class="tab" id="tabMatches" onclick="showTab('matches')"><span class="ic">⚽</span> Матчи</button>
-  <button class="tab" id="tabBase" onclick="showTab('base')"><span class="ic">📁</span> База</button>
+  <button class="tab on" id="tabCalc" onclick="showTab('calc')"><span>🧮</span> Калькулятор</button>
+  <button class="tab" id="tabTeams" onclick="showTab('teams')"><span>⚽</span> Команды</button>
+  <button class="tab" id="tabBase" onclick="showTab('base')"><span>📁</span> База</button>
 </div>
 
 <!-- ================= КАЛЬКУЛЯТОР ================= -->
@@ -173,55 +148,63 @@ button.small{padding:6px 12px;font-size:.85rem}
   </div>
 </div>
 
-<!-- ================= МАТЧИ ================= -->
-<div id="viewMatches" class="hidden">
+<!-- ================= КОМАНДЫ ================= -->
+<div id="viewTeams" class="hidden">
   <div class="card">
-    <h2>Выбор лиги и сезона</h2>
     <div class="row">
       <div><label>Лига</label><select id="mLeague" onchange="fillMSeasons()"></select></div>
-      <div><label>Сезон</label><select id="mSeason" onchange="matchSeasonChanged()"></select></div>
+      <div><label>Сезон</label><select id="mSeason" onchange="teamsChanged()"></select></div>
     </div>
-    <div class="muted">Выберите лигу и сезон — ниже появятся формы ввода матчей и список сыгранных.</div>
   </div>
 
-  <div id="mWork" class="hidden">
+  <div id="teamGridWrap" class="hidden">
     <div class="card">
-      <h2>Добавить матч</h2>
-      <div class="mform">
-        <div><label>Тур</label><input id="mTour" type="number" min="1" value="1"></div>
-        <div><label>Хозяева</label>
-          <select id="mHomeSel" onchange="newToggle(this,'mHomeNew')"></select>
-          <input id="mHomeNew" class="hidden newteam" placeholder="новая команда">
-        </div>
-        <div class="mfscore"><label>Счёт</label>
-          <div class="score2"><input id="mHg" type="number" min="0" value="0"><input id="mAg" type="number" min="0" value="0"></div>
-        </div>
-        <div><label>Гости</label>
-          <select id="mAwaySel" onchange="newToggle(this,'mAwayNew')"></select>
-          <input id="mAwayNew" class="hidden newteam" placeholder="новая команда">
-        </div>
-        <div class="mfbtn"><button onclick="addMatch()">Добавить матч</button></div>
-      </div>
-
-      <h2 style="margin-top:18px">Быстрый ввод тура</h2>
-      <div class="row">
-        <div><label>Номер тура</label><input id="qTour" type="number" min="1" value="1"></div>
-        <div style="flex:0 0 auto"><button class="sec small" onclick="qAddRow()">+ строка</button></div>
-        <div style="flex:0 0 auto"><button onclick="qSave()">Сохранить тур</button></div>
-      </div>
-      <div id="qRows" style="margin-top:10px"></div>
+      <h2>Мои команды</h2>
+      <div class="team-grid" id="teamGrid"></div>
     </div>
+  </div>
 
+  <div id="teamView" class="hidden">
     <div class="card">
-      <h2>Сыгранные матчи</h2>
-      <div id="matchesList"></div>
+      <div class="row back">
+        <div style="flex:1;min-width:0"><h2 id="tvName" style="margin:0"></h2></div>
+        <div style="flex:0 0 auto"><button class="small sec" onclick="closeTeam()">← Команды</button></div>
+      </div>
+      <div class="muted" style="margin:0 0 12px" id="tvSub"></div>
+      <h2>История матчей</h2>
+      <div id="teamHistory"></div>
+      <button onclick="toggleAddForm()" style="width:100%;margin-top:8px">＋ Добавить матч</button>
+
+      <div id="addForm" class="hidden" style="margin-top:16px;border-top:1px solid rgba(120,190,255,.2);padding-top:14px">
+        <h2>Добавление сыгранного матча</h2>
+        <label>Где играла команда?</label>
+        <div class="venue">
+          <div class="venue-card on" id="vHome" onclick="pickVenue('home')">
+            <div class="vic">🏠</div><div class="vt">Дома</div><div class="vs">Выбрать</div>
+          </div>
+          <div class="venue-card" id="vAway" onclick="pickVenue('away')">
+            <div class="vic">✈️</div><div class="vt">В гостях</div><div class="vs">Выбрать</div>
+          </div>
+        </div>
+        <label>Соперник</label>
+        <select id="oppSel" onchange="newToggle(this,'oppNew')"></select>
+        <input id="oppNew" class="hidden" style="margin-top:6px" placeholder="название новой команды">
+        <label id="scoreLbl">Результат</label>
+        <div class="score-big">
+          <div><div class="muted" id="sgL" style="text-align:center;font-size:.8rem;margin-bottom:2px"></div><input id="mMy" type="number" min="0" value="0"></div>
+          <div class="colon">:</div>
+          <div><div class="muted" style="text-align:center;font-size:.8rem;margin-bottom:2px">Соперник</div><input id="mOp" type="number" min="0" value="0"></div>
+        </div>
+        <label>Дата матча (необязательно)</label>
+        <input id="mDate" type="date">
+        <button onclick="addMatchTeam()" style="width:100%;margin-top:14px">Сохранить матч</button>
+      </div>
     </div>
   </div>
 </div>
 
 <!-- ================= БАЗА ================= -->
 <div id="viewBase" class="hidden">
-
   <div id="bsLeagues" class="card">
     <h2>Лиги</h2>
     <div class="row">
@@ -253,21 +236,16 @@ button.small{padding:6px 12px;font-size:.85rem}
         <div style="flex:0 0 auto"><button class="small sec" onclick="openSeason(null)">← Сезоны</button></div>
         <div style="flex:0 0 auto"><button class="small dan" onclick="deleteSeason()">Удалить сезон</button></div>
       </div>
-      <div class="muted">Ввод матчей — во вкладке «⚽ Матчи» наверху.</div>
+      <div class="muted">Команды и матчи — во вкладке «⚽ Команды» наверху.</div>
     </div>
   </div>
 
   <div class="card">
     <h2>Резервная копия базы</h2>
-    <div class="bform">
-      <div class="brow">
-        <button class="sec" onclick="exportDB()">⬇ Экспорт базы</button>
-        <button onclick="importDB()">⬆ Импорт</button>
-      </div>
-      <div>
-        <label>Файл резервной копии (.json)</label>
-        <input type="file" id="impFile" accept=".json">
-      </div>
+    <div class="row">
+      <div style="flex:0 0 auto"><button class="sec" onclick="exportDB()">⬇ Экспорт базы</button></div>
+      <div style="flex:1"><input type="file" id="impFile" accept=".json"></div>
+      <div style="flex:0 0 auto"><button onclick="importDB()">⬆ Импорт</button></div>
     </div>
     <div class="muted">Экспорт скачивает один JSON-файл со всеми лигами, сезонами и матчами. Импорт заменит текущую базу — предварительно подтвердите.</div>
   </div>
@@ -282,18 +260,18 @@ function uid(){ return Math.random().toString(36).slice(2,9)+Date.now().toString
 let db = loadDB();
 
 /* ---------- Навигация ---------- */
-let curLeague=null, curSeason=null;        // вкладка База
-let mLeagueId=null, mSeasonId=null;        // вкладка Матчи
+let curLeague=null, curSeason=null;
+let curTeam=null, venue='home', addOpen=false;
 function showTab(t){
   document.getElementById('viewCalc').classList.toggle('hidden', t!=='calc');
-  document.getElementById('viewMatches').classList.toggle('hidden', t!=='matches');
+  document.getElementById('viewTeams').classList.toggle('hidden', t!=='teams');
   document.getElementById('viewBase').classList.toggle('hidden', t!=='base');
   document.getElementById('tabCalc').classList.toggle('on', t==='calc');
-  document.getElementById('tabMatches').classList.toggle('on', t==='matches');
+  document.getElementById('tabTeams').classList.toggle('on', t==='teams');
   document.getElementById('tabBase').classList.toggle('on', t==='base');
   if(t==='base'){ closeAllBase(); renderLeagues(); }
   if(t==='calc'){ fillLeaguesCalc(); }
-  if(t==='matches'){ fillMLeagues(); }
+  if(t==='teams'){ fillMLeagues(); closeTeam(); }
 }
 function closeAllBase(){
   document.getElementById('bsLeagues').classList.remove('hidden');
@@ -301,39 +279,27 @@ function closeAllBase(){
   document.getElementById('bsSeason').classList.add('hidden');
 }
 
-/* ---------- Список известных команд сезона ---------- */
+/* ---------- Список команд сезона (созданные + из матчей) ---------- */
 function seasonTeams(S){
   const t=[];
+  (S.teams||[]).forEach(x=>{ if(!t.includes(x))t.push(x); });
   S.matches.forEach(m=>{ if(!t.includes(m.h))t.push(m.h); if(!t.includes(m.a))t.push(m.a); });
   return t.sort();
 }
 
-/* ---------- Выпадающие списки команд ---------- */
-const NEW='__new__';
-function fillTeamSelect(sel, teams){
-  sel.innerHTML='';
-  const o0=document.createElement('option'); o0.value=''; o0.textContent='— выберите команду —'; sel.appendChild(o0);
-  teams.forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t; sel.appendChild(o); });
-  const oN=document.createElement('option'); oN.value=NEW; oN.textContent='＋ другая команда'; sel.appendChild(oN);
-}
-function newToggle(sel, inputId){
-  document.getElementById(inputId).classList.toggle('hidden', sel.value!==NEW);
-}
-function teamValue(selId, newId){
-  const sel=document.getElementById(selId);
-  if(sel.value===NEW){
-    const v=document.getElementById(newId).value.trim();
-    return v||'';
-  }
-  return sel.value;
-}
-
-/* ---------- Склонение слов ---------- */
+/* ---------- Склонение ---------- */
 function plural(n, one, few, many){
   const n10=n%10, n100=n%100;
   if(n10===1 && n100!==11) return one;
   if(n10>=2 && n10<=4 && (n100<12||n100>14)) return few;
   return many;
+}
+
+/* ---------- Номер следующего тура ---------- */
+function nextTour(S){
+  let mx=1;
+  S.matches.forEach(m=>{ if(m.t>mx)mx=m.t; });
+  return mx;
 }
 
 /* ---------- База: лиги ---------- */
@@ -347,8 +313,9 @@ function renderLeagues(){
   const box=document.getElementById('leaguesList'); box.innerHTML='';
   if(!db.leagues.length){ box.innerHTML='<div class="muted">Лиг пока нет — создайте первую.</div>'; return; }
   db.leagues.forEach(L=>{
-    const d=document.createElement('div'); d.className='league-card';
-    d.innerHTML=`<b>🏆 ${esc(L.name)}</b><span class="muted">сезонов: ${L.seasons.length}</span>`;
+    const d=document.createElement('div'); d.className='card'; d.style.margin='0 0 10px';
+    d.style.padding='14px'; d.style.cursor='pointer';
+    d.innerHTML=`<b>🏆 ${esc(L.name)}</b> <span class="muted">сезонов: ${L.seasons.length}</span>`;
     d.onclick=()=>openLeague(L.id);
     box.appendChild(d);
   });
@@ -377,7 +344,7 @@ function createSeason(){
   const L=byId(db.leagues,curLeague);
   const name=document.getElementById('newSeason').value.trim();
   if(!name) return alert('Введите название сезона');
-  L.seasons.push({id:uid(), name, matches:[]});
+  L.seasons.push({id:uid(), name, teams:[], matches:[]});
   saveDB(); document.getElementById('newSeason').value=''; renderSeasons();
 }
 function renderSeasons(){
@@ -385,8 +352,9 @@ function renderSeasons(){
   const box=document.getElementById('seasonsList'); box.innerHTML='';
   if(!L.seasons.length){ box.innerHTML='<div class="muted">Сезонов пока нет.</div>'; return; }
   L.seasons.forEach(S=>{
-    const d=document.createElement('div'); d.className='league-card';
-    d.innerHTML=`<b>📅 ${esc(S.name)}</b><span class="muted">матчей: ${S.matches.length}</span>`;
+    const d=document.createElement('div'); d.className='card'; d.style.margin='0 0 10px';
+    d.style.padding='14px'; d.style.cursor='pointer';
+    d.innerHTML=`<b>📅 ${esc(S.name)}</b> <span class="muted">матчей: ${S.matches.length}</span>`;
     d.onclick=()=>openSeason(S.id);
     box.appendChild(d);
   });
@@ -410,7 +378,8 @@ function deleteSeason(){
 }
 function curSeasonObj(){ const L=byId(db.leagues,curLeague); return byId(L.seasons,curSeason); }
 
-/* ---------- Вкладка Матчи: выбор лиги/сезона ---------- */
+/* ---------- Команды: выбор лиги/сезона ---------- */
+let mLeagueId=null, mSeasonId=null;
 function fillMLeagues(){
   const sel=document.getElementById('mLeague'); sel.innerHTML='';
   const o0=document.createElement('option'); o0.value=''; o0.textContent='— лига —'; sel.appendChild(o0);
@@ -428,48 +397,93 @@ function fillMSeasons(){
     if(mSeasonId && byId(L.seasons,mSeasonId)) sel.value=mSeasonId;
     else if(L.seasons.length){ mSeasonId=L.seasons[0].id; sel.value=mSeasonId; }
   }
-  matchSeasonChanged();
+  teamsChanged();
 }
 function mSeasonObj(){
   const L=byId(db.leagues, document.getElementById('mLeague').value);
   return L?byId(L.seasons, document.getElementById('mSeason').value):null;
 }
-function matchSeasonChanged(){
+function teamsChanged(){
   mLeagueId=document.getElementById('mLeague').value;
   mSeasonId=document.getElementById('mSeason').value;
-  const S=mSeasonObj();
-  document.getElementById('mWork').classList.toggle('hidden', !S);
-  if(S){
-    document.getElementById('mTour').value = nextTour(S);
-    qInit(); refreshMatchSelects(); renderMatches();
-  }
-}
-function nextTour(S){
-  let mx=1;
-  S.matches.forEach(m=>{ if(m.t>mx)mx=m.t; });
-  return mx;
+  closeTeam();
 }
 
-/* ---------- Матчи: ввод ---------- */
-function refreshMatchSelects(){
+/* ---------- Команды: сетка карточек ---------- */
+function renderTeams(){
   const S=mSeasonObj();
-  const teams=S?seasonTeams(S):[];
-  fillTeamSelect(document.getElementById('mHomeSel'), teams);
-  fillTeamSelect(document.getElementById('mAwaySel'), teams);
-  document.getElementById('mHomeNew').classList.add('hidden');
-  document.getElementById('mAwayNew').classList.add('hidden');
+  const wrap=document.getElementById('teamGridWrap');
+  wrap.classList.toggle('hidden', !S);
+  if(!S) return;
+  const box=document.getElementById('teamGrid'); box.innerHTML='';
+  seasonTeams(S).forEach(name=>{
+    const n=S.matches.filter(m=>m.h===name||m.a===name).length;
+    const d=document.createElement('div'); d.className='team-card';
+    d.innerHTML=`<div class="ticon">🛡️</div><div class="tname">${esc(name)}</div>
+      <div class="tcount">${n} ${plural(n,'матч','матча','матчей')}</div>
+      <div class="topen">Открыть</div>`;
+    d.onclick=()=>openTeam(name);
+    box.appendChild(d);
+  });
+  const c=document.createElement('div'); c.className='team-card';
+  c.innerHTML=`<div class="ticon">➕</div><div class="tname">Создать команду</div>
+    <div class="tcount">Добавить новую</div>`;
+  c.onclick=()=>createTeamPrompt();
+  box.appendChild(c);
 }
-function addMatch(){
+function createTeamPrompt(){
   const S=mSeasonObj(); if(!S) return;
-  const t=+document.getElementById('mTour').value||1;
-  const h=teamValue('mHomeSel','mHomeNew');
-  const a=teamValue('mAwaySel','mAwayNew');
-  const hg=+document.getElementById('mHg').value, ag=+document.getElementById('mAg').value;
-  if(!h||!a||h===a) return alert('Укажите команды корректно');
-  S.matches.push({t, h, hg, ag, a});
-  saveDB();
-  document.getElementById('mTour').value=nextTour(S);
-  refreshMatchSelects(); qInit(); renderMatches();
+  const name=prompt('Название новой команды:');
+  if(!name) return;
+  const v=name.trim();
+  if(!v) return;
+  if(!S.teams) S.teams=[];
+  if(seasonTeams(S).includes(v)) return alert('Такая команда уже есть');
+  S.teams.push(v);
+  saveDB(); renderTeams();
+}
+
+/* ---------- Команды: страница команды ---------- */
+function openTeam(name){
+  curTeam=name; addOpen=false;
+  document.getElementById('teamGridWrap').classList.add('hidden');
+  document.getElementById('teamView').classList.remove('hidden');
+  renderTeam();
+}
+function closeTeam(){
+  curTeam=null;
+  document.getElementById('teamView').classList.add('hidden');
+  if(mSeasonObj()) renderTeams();
+}
+function renderTeam(){
+  const S=mSeasonObj(); if(!S||!curTeam) return;
+  const my=S.matches.filter(m=>m.h===curTeam||m.a===curTeam);
+  document.getElementById('tvName').textContent='🛡️ '+curTeam;
+  document.getElementById('tvSub').textContent=my.length+' '+plural(my.length,'сыгранный матч','сыгранных матча','сыгранных матчей');
+  const box=document.getElementById('teamHistory'); box.innerHTML='';
+  if(!my.length){ box.innerHTML='<div class="muted">Матчей пока нет — нажмите «Добавить матч».</div>'; }
+  my.forEach(m=>{
+    const home = m.h===curTeam;
+    const opp = home?m.a:m.h;
+    const myG = home?m.hg:m.ag, opG = home?m.ag:m.hg;
+    const i = S.matches.indexOf(m);
+    const d=document.createElement('div'); d.className='hist-card';
+    d.innerHTML=`<div class="htop">
+        <span class="hbadge ${home?'hb-home':'hb-away'}">${home?'Дома':'В гостях'}</span>
+        <span class="hteam" style="flex:1;text-align:center">${esc(curTeam)}</span>
+        <span class="hdel"><button class="small dan" onclick="delMatch(${i})">✕</button></span>
+      </div>
+      <div class="hscore">${myG} : ${opG}</div>
+      <div class="hsub">${esc(opp)} · тур ${m.t}${m.d?' · '+fmtDate(m.d):''}</div>`;
+    box.appendChild(d);
+  });
+  document.getElementById('addForm').classList.toggle('hidden', !addOpen);
+  if(addOpen) prepAddForm();
+}
+function fmtDate(s){
+  if(!s) return '';
+  const p=s.split('-');
+  return p.length===3? p[2]+'.'+p[1]+'.'+p[0] : s;
 }
 function delMatch(i){
   const S=mSeasonObj(); if(!S) return;
@@ -477,74 +491,73 @@ function delMatch(i){
   if(!m) return;
   if(!confirm('Удалить матч '+m.h+' '+m.hg+':'+m.ag+' '+m.a+' (тур '+m.t+')?')) return;
   S.matches.splice(i,1);
-  saveDB(); refreshMatchSelects(); qInit(); renderMatches();
+  saveDB(); renderTeam();
 }
 
-let qRowState=5;
-function qInit(){ renderQRows(); }
-function qAddRow(){ qRowState++; renderQRows(); }
-function renderQRows(){
-  const S=mSeasonObj();
-  const teams=S?seasonTeams(S):[];
-  const box=document.getElementById('qRows'); box.innerHTML='';
-  for(let i=0;i<qRowState;i++){
-    const r=document.createElement('div'); r.className='qrow';
-    const wrapH=document.createElement('div');
-    const selH=document.createElement('select'); selH.className='qhs';
-    const inpH=document.createElement('input'); inpH.className='qhn hidden newteam'; inpH.placeholder='новая команда';
-    fillTeamSelect(selH, teams);
-    selH.onchange=()=>inpH.classList.toggle('hidden', selH.value!==NEW);
-    wrapH.appendChild(selH); wrapH.appendChild(inpH);
-    const hg=document.createElement('input'); hg.type='number'; hg.min='0'; hg.className='qhg'; hg.placeholder='0';
-    const ag=document.createElement('input'); ag.type='number'; ag.min='0'; ag.className='qag'; ag.placeholder='0';
-    const wrapA=document.createElement('div');
-    const selA=document.createElement('select'); selA.className='qas';
-    const inpA=document.createElement('input'); inpA.className='qan hidden newteam'; inpA.placeholder='новая команда';
-    fillTeamSelect(selA, teams);
-    selA.onchange=()=>inpA.classList.toggle('hidden', selA.value!==NEW);
-    wrapA.appendChild(selA); wrapA.appendChild(inpA);
-    r.appendChild(wrapH); r.appendChild(hg); r.appendChild(ag); r.appendChild(wrapA);
-    box.appendChild(r);
-  }
+/* ---------- Форма добавления матча ---------- */
+function toggleAddForm(){
+  addOpen=!addOpen;
+  if(addOpen) prepAddForm();
+  document.getElementById('addForm').classList.toggle('hidden', !addOpen);
 }
-function qSave(){
+function prepAddForm(){
   const S=mSeasonObj(); if(!S) return;
-  const t=+document.getElementById('qTour').value||1;
-  let added=0;
-  document.querySelectorAll('#qRows .qrow').forEach(r=>{
-    const selH=r.querySelector('.qhs'), selA=r.querySelector('.qas');
-    const inpH=r.querySelector('.qhn'), inpA=r.querySelector('.qan');
-    const h=selH.value===NEW?(inpH.value.trim()||''):selH.value;
-    const a=selA.value===NEW?(inpA.value.trim()||''):selA.value;
-    const hg=r.querySelector('.qhg').value, ag=r.querySelector('.qag').value;
-    if(h&&a&&h!==a&&hg!==''&&ag!==''){ S.matches.push({t,h,hg:+hg,ag:+ag,a}); added++; }
-  });
-  if(!added) return alert('Заполните хотя бы один матч');
-  saveDB(); refreshMatchSelects(); renderMatches();
-  document.getElementById('qTour').value=nextTour(S); qRowState=5; renderQRows();
+  const opps=seasonTeams(S).filter(t=>t!==curTeam);
+  const sel=document.getElementById('oppSel'); sel.innerHTML='';
+  const o0=document.createElement('option'); o0.value=''; o0.textContent='— выберите соперника —'; sel.appendChild(o0);
+  opps.forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t; sel.appendChild(o); });
+  const oN=document.createElement('option'); oN.value='__new__'; oN.textContent='＋ другая команда'; sel.appendChild(oN);
+  document.getElementById('oppNew').classList.add('hidden');
+  document.getElementById('mMy').value=0;
+  document.getElementById('mOp').value=0;
+  document.getElementById('mDate').value='';
+  document.getElementById('sgL').textContent=curTeam;
+  pickVenue(venue);
 }
-function renderMatches(){
-  const S=mSeasonObj();
-  const box=document.getElementById('matchesList'); box.innerHTML='';
-  if(!S.matches.length){ box.innerHTML='<div class="muted">Матчей пока нет. В первом туре выберите «＋ другая команда» и впишите команды — дальше они появятся в списках.</div>'; return; }
-  const tours={};
-  S.matches.forEach((m,i)=>{ (tours[m.t]=tours[m.t]||[]).push({...m,i}); });
-  Object.keys(tours).sort((a,b)=>a-b).forEach(t=>{
-    const h=document.createElement('div');
-    h.innerHTML=`<div class="tour-head">
-      <b class="tname">Тур ${t}</b>
-      <span class="tcount">${tours[t].length} ${plural(tours[t].length,'матч','матча','матчей')}</span>
-    </div>`;
-    box.appendChild(h);
-    tours[t].forEach(m=>{
-      const d=document.createElement('div'); d.className='match-row';
-      d.innerHTML=`<span class="mtext"><b>${esc(m.h)}</b> ${m.hg} : ${m.ag} <b>${esc(m.a)}</b></span>
-                   <span class="mdel"><button class="small dan" onclick="delMatch(${m.i})">✕</button></span>`;
-      box.appendChild(d);
-    });
-  });
+function pickVenue(v){
+  venue=v;
+  document.getElementById('vHome').classList.toggle('on', v==='home');
+  document.getElementById('vAway').classList.toggle('on', v==='away');
 }
-function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function addMatchTeam(){
+  const S=mSeasonObj(); if(!S||!curTeam) return;
+  let opp;
+  const sel=document.getElementById('oppSel');
+  if(sel.value==='__new__'){
+    opp=document.getElementById('oppNew').value.trim();
+    if(!opp) return alert('Введите название новой команды');
+    if(opp===curTeam) return alert('Соперник не может быть той же командой');
+    if(!S.teams) S.teams=[];
+    if(!seasonTeams(S).includes(opp)) S.teams.push(opp);
+  } else {
+    opp=sel.value;
+    if(!opp) return alert('Выберите соперника');
+  }
+  const myG=+document.getElementById('mMy').value, opG=+document.getElementById('mOp').value;
+  if(isNaN(myG)||isNaN(opG)||myG<0||opG<0) return alert('Введите счёт корректно');
+  const d=document.getElementById('mDate').value||'';
+  // Тур: последний активный (каждый новый матч продолжает текущий тур)
+  const t=nextTour(S);
+  // Дубликат: та же пара команд уже играет в этом туре (любой счёт)
+  const dup=S.matches.find(m=>{
+    const pairA=(m.h===curTeam&&m.a===opp)||(m.h===opp&&m.a===curTeam);
+    return pairA && m.t===t;
+  });
+  if(dup) return alert('Эти команды уже играют в туре '+t);
+  const home = venue==='home';
+  S.matches.push(home
+    ? {t, h:curTeam, hg:myG, ag:opG, a:opp, d}
+    : {t, h:opp, hg:opG, ag:myG, a:curTeam, d});
+  saveDB();
+  addOpen=false;
+  document.getElementById('addForm').classList.add('hidden');
+  renderTeam();
+}
+
+/* ---------- Выпадающие списки ---------- */
+function newToggle(sel, inputId){
+  document.getElementById(inputId).classList.toggle('hidden', sel.value!=='__new__');
+}
 
 /* ---------- Калькулятор: селекты ---------- */
 function fillLeaguesCalc(){
@@ -631,12 +644,13 @@ function totalOver(mtx,line){
 }
 function badge(p){ return p>=0.65?'b-green':(p>=0.5?'b-yellow':'b-red'); }
 function pct(p){ return (p*100).toFixed(1)+'%'; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 /* ---------- Расчёт ---------- */
 function runCalc(){
   const S=calcSeason(), out=document.getElementById('calcOut');
   out.innerHTML=''; document.getElementById('verifyOut').innerHTML='';
-  if(!S||!S.matches.length){ out.innerHTML='<div class="muted">В базе нет матчей — добавьте их во вкладке «Матчи».</div>'; return; }
+  if(!S||!S.matches.length){ out.innerHTML='<div class="muted">В базе нет матчей — добавьте их во вкладке «Команды».</div>'; return; }
   const home=document.getElementById('cHome').value, away=document.getElementById('cAway').value;
   if(!home||!away||home===away){ out.innerHTML='<div class="muted">Выберите разных хозяев и гостей.</div>'; return; }
   const slice=document.getElementById('cSlice').value;
@@ -646,7 +660,7 @@ function runCalc(){
   if(!pr){ out.innerHTML='<div class="muted">Недостаточно данных для расчёта.</div>'; return; }
   const mtx=matrix(pr.lh,pr.la);
   const A=analyze(mtx);
-  let html=`<div class="pcards" style="margin-top:16px">
+  let html=`<div style="margin-top:16px;display:flex;flex-wrap:wrap">
     <div class="pcard"><div class="l">Ожидание голов</div><div class="v">${pr.lh.toFixed(2)} — ${pr.la.toFixed(2)}</div>
       <div class="l">${esc(home)} / ${esc(away)}</div></div>
     <div class="pcard"><div class="l">Ожидаемый тотал</div><div class="v">${(pr.lh+pr.la).toFixed(2)}</div></div>
@@ -660,7 +674,7 @@ function runCalc(){
     <span class="badge ${badge(bestT[1])}">${bestT[0]} — ${pct(bestT[1])}</span>
   </div>
   <div class="muted">Плашка: зелёная ≥65%, жёлтая 50–65%, красная &lt;50%.</div>`;
-  html+=`<div class="pcards" style="margin-top:10px">
+  html+=`<div style="margin-top:10px;display:flex;flex-wrap:wrap">
     <div class="pcard"><div class="l">П1</div><div class="v">${pct(A.p1)}</div></div>
     <div class="pcard"><div class="l">X</div><div class="v">${pct(A.px)}</div></div>
     <div class="pcard"><div class="l">П2</div><div class="v">${pct(A.p2)}</div></div>
@@ -672,7 +686,7 @@ function runCalc(){
     html+=`<tr><td>${l.toFixed(1)}</td><td class="${o.over>=0.5?'ok':''}">${pct(o.over)}</td><td class="${o.under>=0.5?'ok':''}">${pct(o.under)}</td></tr>`;
   });
   html+=`</table></div>`;
-  html+=`<h2 style="margin-top:16px">Вероятные счета</h2><div class="pcards">`;
+  html+=`<h2 style="margin-top:16px">Вероятные счета</h2><div style="display:flex;flex-wrap:wrap">`;
   A.scores.slice(0,5).forEach(s=>{ html+=`<div class="pcard"><div class="l">${s.s}</div><div class="v">${pct(s.p)}</div></div>`; });
   html+=`</div>`;
   out.innerHTML=html;
@@ -703,7 +717,7 @@ function runVerify(){
       <td><span class="${okA?'ok':'bad'}">${outs[0][0]} ${pct(outs[0][1])}</span></td>
       <td><span class="${okTot?'ok':'bad'}">${tSide==='Б'?'ТБ':'ТМ'} ${pct(Math.max(ov.over,ov.under))}</span></td></tr>`;
   });
-  out.innerHTML=`<div class="pcards" style="margin-top:16px">
+  out.innerHTML=`<div style="margin-top:16px;display:flex;flex-wrap:wrap">
     <div class="pcard"><div class="l">Матчей проверено</div><div class="v">${n}</div></div>
     <div class="pcard"><div class="l">Точность исхода</div><div class="v">${n?pct(ok1/n):'—'}</div></div>
     <div class="pcard"><div class="l">Точность тотала 2.5</div><div class="v">${n?pct(okT/n):'—'}</div></div>
@@ -740,4 +754,4 @@ function importDB(){
 showTab('calc');
 </script>
 </body>
-</html>
+  </html>
