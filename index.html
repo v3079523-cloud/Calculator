@@ -22,7 +22,7 @@ body{
 .topbar{background:rgba(6,10,32,.85);color:#fff;padding:14px 16px;box-shadow:0 2px 12px rgba(0,0,0,.4);position:sticky;top:0;z-index:5}
 .topbar h1{font-size:1.2rem;text-align:center}
 .wrap{max-width:860px;margin:0 auto;padding:14px 12px 60px}
-.tabs{display:flex;gap:10px;justify-content:center;margin:16px 0 18px}
+.tabs{display:flex;gap:10px;justify-content:center;margin:16px 0 18px;flex-wrap:wrap}
 .tab{
   display:flex;align-items:center;gap:8px;
   padding:10px 20px;border-radius:24px;border:1px solid rgba(255,255,255,.25);
@@ -48,7 +48,25 @@ button.sec{background:#eef1f7;color:var(--text);border:1px solid #ccd5e0}
 button.dan{background:#fff;color:#c22;border:1px solid #f0c3cd}
 button.small{padding:6px 12px;font-size:.85rem}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
-.row>div{flex:1;min-width:130px;min-width:0}
+.row>div{flex:1;min-width:0}
+
+/* Форма добавления матча: сетка */
+.mform{display:grid;grid-template-columns:70px 1fr 110px 1fr;gap:8px;align-items:start}
+.mform .score2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mform .mformbtn{grid-column:1/-1}
+.mformbtn button{width:100%}
+@media(max-width:620px){
+  .mform{grid-template-columns:1fr 1fr}
+  .mform .mfscore{grid-column:1/-1}
+  .mform .mfbtn{grid-column:1/-1}
+}
+
+/* Карточка резервной копии: колонкой */
+.bform{display:flex;flex-direction:column;gap:10px}
+.bform .brow{display:flex;gap:10px;flex-wrap:wrap}
+.bform .brow>button{flex:0 0 auto}
+.bform input[type=file]{padding:7px 8px;font-size:.9rem}
+
 .badge{display:inline-block;padding:10px 18px;border-radius:10px;font-weight:800;font-size:1.02rem;margin:6px 6px 0 0}
 .b-green{background:#e4f7ea;color:#0f6b33;border:1px solid #b5e6c6}
 .b-yellow{background:#fdf5dd;color:#7a5b00;border:1px solid #f2e0a2}
@@ -59,13 +77,14 @@ button.small{padding:6px 12px;font-size:.85rem}
 .pcard .l{font-size:.8rem;color:var(--muted)}
 .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 .tbl{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px;table-layout:auto}
-.tbl th,.tbl td{padding:8px;border-bottom:1px solid #edf1f5;text-align:left;word-break:break-word;overflow-wrap:anywhere}
+.tbl th,.tbl td{padding:8px;border-bottom:1px solid #edf1f5;text-align:left;overflow-wrap:anywhere}
 .tbl th{color:var(--muted);font-weight:600;white-space:nowrap}
 .ok{color:var(--green);font-weight:700}.bad{color:#d3354d;font-weight:700}
 .league-card{background:#f2f5f9;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer;transition:.2s;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .league-card:hover{border-color:var(--acc)}
-.match-row{background:#f2f5f9;border:1px solid #e6ebf2;border-radius:9px;padding:8px 12px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.95rem}
-.match-row span{overflow-wrap:anywhere}
+.match-row{background:#f2f5f9;border:1px solid #e6ebf2;border-radius:9px;padding:8px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap;font-size:.95rem}
+.match-row .mtext{flex:1;min-width:0;overflow-wrap:anywhere}
+.match-row .mdel{flex:0 0 auto}
 .qrow{display:grid;grid-template-columns:1fr 44px 44px 1fr;gap:6px;margin-bottom:6px;align-items:start}
 .muted{color:var(--muted);font-size:.88rem;margin-top:6px}
 .hidden{display:none}
@@ -144,18 +163,20 @@ button.small{padding:6px 12px;font-size:.85rem}
       </div>
 
       <h2 style="margin-top:6px">Добавить матч</h2>
-      <div class="row">
+      <div class="mform">
         <div><label>Тур</label><input id="mTour" type="number" min="1" value="1"></div>
         <div><label>Хозяева</label>
           <select id="mHomeSel" onchange="newToggle(this,'mHomeNew')"></select>
           <input id="mHomeNew" class="hidden newteam" placeholder="новая команда">
         </div>
-        <div><label>Счёт</label><div class="row" style="flex-wrap:nowrap"><input id="mHg" type="number" min="0" value="0"><input id="mAg" type="number" min="0" value="0"></div></div>
+        <div class="mfscore"><label>Счёт</label>
+          <div class="score2"><input id="mHg" type="number" min="0" value="0"><input id="mAg" type="number" min="0" value="0"></div>
+        </div>
         <div><label>Гости</label>
           <select id="mAwaySel" onchange="newToggle(this,'mAwayNew')"></select>
           <input id="mAwayNew" class="hidden newteam" placeholder="новая команда">
         </div>
-        <div style="flex:0 0 auto"><button onclick="addMatch()">Добавить матч</button></div>
+        <div class="mfbtn mformbtn"><button onclick="addMatch()">Добавить матч</button></div>
       </div>
 
       <h2 style="margin-top:18px">Быстрый ввод тура</h2>
@@ -172,10 +193,15 @@ button.small{padding:6px 12px;font-size:.85rem}
 
   <div class="card">
     <h2>Резервная копия базы</h2>
-    <div class="row">
-      <div style="flex:0 0 auto"><button class="sec" onclick="exportDB()">⬇ Экспорт базы</button></div>
-      <div><label>Файл для импорта</label><input type="file" id="impFile" accept=".json"></div>
-      <div style="flex:0 0 auto"><button onclick="importDB()">⬆ Импорт</button></div>
+    <div class="bform">
+      <div class="brow">
+        <button class="sec" onclick="exportDB()">⬇ Экспорт базы</button>
+        <button onclick="importDB()">⬆ Импорт</button>
+      </div>
+      <div>
+        <label>Файл резервной копии (.json)</label>
+        <input type="file" id="impFile" accept=".json">
+      </div>
     </div>
     <div class="muted">Экспорт скачивает один JSON-файл со всеми лигами, сезонами и матчами. Импорт заменит текущую базу — предварительно подтвердите.</div>
   </div>
@@ -373,8 +399,8 @@ function renderMatches(){
     box.appendChild(h);
     tours[t].forEach(m=>{
       const d=document.createElement('div'); d.className='match-row';
-      d.innerHTML=`<span><b>${esc(m.h)}</b> ${m.hg} : ${m.ag} <b>${esc(m.a)}</b></span>
-                   <button class="small dan" onclick="delMatch(${m.i})">✕</button>`;
+      d.innerHTML=`<span class="mtext"><b>${esc(m.h)}</b> ${m.hg} : ${m.ag} <b>${esc(m.a)}</b></span>
+                   <span class="mdel"><button class="small dan" onclick="delMatch(${m.i})">✕</button></span>`;
       box.appendChild(d);
     });
   });
