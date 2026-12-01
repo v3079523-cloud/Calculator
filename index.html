@@ -3,212 +3,217 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Точный счёт — дизайн</title>
+<title>Точный счёт — дизайн Flashscore</title>
 <style>
   :root {
-    --bg: #0e1a12;          /* тёмно-зелёный фон */
-    --panel: #16261b;       /* карточки */
-    --accent: #4caf50;      /* акцентный зелёный */
-    --accent2: #ffb300;     /* янтарный для топ-счетов */
-    --text: #e8f0e8;
-    --muted: #8fa89a;
-    --radius: 14px;
+    --fs-blue: #001e28;      /* почти чёрно-синяя шапка */
+    --fs-dark: #00405f;      /* тёмно-синий для панелей */
+    --fs-yellow: #ffcc00;    /* фирменный жёлтый */
+    --fs-bg: #eef1f4;        /* светло-серый фон */
+    --fs-white: #ffffff;
+    --fs-text: #26333f;
+    --fs-muted: #78858f;
+    --fs-green: #009e50;     /* зелёный исхода */
+    --fs-red: #e03a3e;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font-family: 'Segoe UI', Arial, sans-serif;
-    min-height: 100vh;
-    background-image: repeating-linear-gradient(
-      90deg, transparent 0 78px, rgba(255,255,255,.02) 78px 80px);
-  }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  body { margin: 0; background: var(--fs-bg); color: var(--fs-text);
+         font-family: Arial, 'Segoe UI', sans-serif; font-size: 14px; }
 
-  header { text-align: center; margin-bottom: 28px; }
-  header h1 { margin: 0; font-size: 26px; letter-spacing: .5px; }
-  header h1 span { color: var(--accent); }
-  header p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+  /* Шапка как у Flashscore */
+  .topbar {
+    background: var(--fs-blue); color: #fff;
+    padding: 10px 16px; display: flex; align-items: center; gap: 16px;
+  }
+  .logo { font-weight: 900; font-size: 19px; color: var(--fs-yellow); letter-spacing: .5px; }
+  .logo span { color: #fff; }
+  .topbar nav { display: flex; gap: 14px; font-size: 13px; color: #b9c6cf; margin-left: 12px; }
+  .topbar nav a { color: #b9c6cf; text-decoration: none; padding-bottom: 4px; }
+  .topbar nav a.active { color: var(--fs-yellow); border-bottom: 2px solid var(--fs-yellow); }
 
-  .vs-row { display: flex; gap: 14px; align-items: stretch; }
-  .team-card {
-    flex: 1; background: var(--panel); border-radius: var(--radius);
-    padding: 18px; border: 1px solid rgba(255,255,255,.06);
+  .subbar {
+    background: var(--fs-dark); color: #dfe8ee;
+    padding: 7px 16px; font-size: 12px; display: flex; gap: 18px;
   }
-  .team-card h2 { margin: 0 0 4px; font-size: 17px; }
-  .team-card .sub { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
-  .team-input input {
-    width: 100%; padding: 10px 12px; margin-bottom: 10px;
-    background: #0c1610; color: var(--text);
-    border: 1px solid rgba(255,255,255,.12); border-radius: 8px;
-    font-size: 15px; outline: none;
-  }
-  .team-input input:focus { border-color: var(--accent); }
-  .team-input label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .subbar span { cursor: pointer; }
+  .subbar span.on { color: var(--fs-yellow); font-weight: 700; }
 
-  .vs {
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 20px; color: var(--accent2);
-    padding: 0 4px;
+  .wrap { max-width: 780px; margin: 14px auto 60px; padding: 0 12px; }
+
+  /* Панель-заголовок как у матчей */
+  .panel { background: var(--fs-white); border-radius: 6px; overflow: hidden;
+           box-shadow: 0 1px 3px rgba(0,0,0,.12); margin-bottom: 14px; }
+  .panel-head {
+    background: var(--fs-dark); color: #fff; padding: 8px 14px;
+    font-size: 13px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .panel-head .country { color: var(--fs-yellow); font-weight: 700; }
+
+  /* Строка матча */
+  .match-row { display: flex; align-items: center; padding: 12px 14px; gap: 10px; }
+  .team-side { flex: 1; }
+  .team-name { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+  .team-name .tag { color: var(--fs-muted); font-weight: 400; font-size: 12px; }
+  .team-stats { display: flex; gap: 8px; }
+  .team-stats input {
+    width: 74px; padding: 7px 8px; border: 1px solid #ccd4da; border-radius: 4px;
+    font-size: 14px; text-align: center; color: var(--fs-text); outline: none;
+  }
+  .team-stats input:focus { border-color: var(--fs-dark); }
+  .team-stats .lbl { display: block; font-size: 10px; color: var(--fs-muted); margin-bottom: 3px; text-align: center; }
+  .vs-badge {
+    width: 46px; height: 46px; border-radius: 50%; background: var(--fs-blue);
+    color: var(--fs-yellow); display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 13px; flex-shrink: 0;
   }
 
-  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
-
-  .league-row {
-    margin-top: 14px; background: var(--panel);
-    border-radius: var(--radius); padding: 14px 18px;
-    display: flex; gap: 14px; align-items: center;
-    border: 1px solid rgba(255,255,255,.06);
+  /* Параметры лиги — как таблица коэффициентов */
+  .params { display: flex; align-items: center; padding: 12px 14px; gap: 12px; border-top: 1px solid #e8ecef; }
+  .params label { font-size: 12px; color: var(--fs-muted); }
+  .params input {
+    width: 72px; padding: 7px 8px; border: 1px solid #ccd4da; border-radius: 4px;
+    text-align: center; font-size: 14px; outline: none;
   }
-  .league-row label { font-size: 13px; color: var(--muted); }
-  .league-row input {
-    width: 90px; padding: 8px 10px; background: #0c1610; color: var(--text);
-    border: 1px solid rgba(255,255,255,.12); border-radius: 8px; font-size: 15px;
+  .odd-cell {
+    background: var(--fs-yellow); border-radius: 4px; padding: 8px 14px;
+    font-weight: 700; text-align: center; font-size: 14px; color: #1a1a1a;
   }
+  .odd-cell small { display: block; font-size: 10px; font-weight: 400; color: #554f1e; }
 
   .calc-btn {
-    display: block; width: 100%; margin-top: 20px;
-    padding: 15px; font-size: 17px; font-weight: 700;
-    background: var(--accent); color: #0c1a10;
-    border: none; border-radius: var(--radius); cursor: pointer;
-    letter-spacing: .3px;
+    display: block; width: 100%; padding: 14px; margin-bottom: 14px;
+    background: var(--fs-yellow); border: none; border-radius: 6px;
+    font-size: 16px; font-weight: 900; color: #1a1a1a; cursor: pointer;
+    letter-spacing: .3px; box-shadow: 0 1px 3px rgba(0,0,0,.12);
   }
-  .calc-btn:hover { background: #5fbf63; }
+  .calc-btn:hover { background: #ffd83d; }
 
-  .results { margin-top: 28px; opacity: .35; pointer-events: none; }
-  .results h3 { font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
-
-  /* топ счетов */
-  .top-scores { display: flex; gap: 10px; flex-wrap: wrap; }
+  /* Результаты */
+  .results .panel-head .country { color: var(--fs-yellow); }
+  .scores-row { display: flex; padding: 12px 14px; gap: 8px; overflow-x: auto; }
   .score-chip {
-    background: var(--panel); border-radius: 10px; padding: 12px 16px;
-    text-align: center; border: 1px solid rgba(255,255,255,.08); min-width: 86px;
+    min-width: 84px; text-align: center; padding: 10px 6px;
+    border: 1px solid #e0e6ea; border-radius: 4px; background: #f8fafb;
   }
-  .score-chip .s { font-size: 20px; font-weight: 800; color: var(--accent2); }
-  .score-chip .p { font-size: 13px; color: var(--muted); margin-top: 2px; }
-  .score-chip.best { border-color: var(--accent2); background: #241d0e; }
+  .score-chip .s { font-weight: 900; font-size: 17px; color: var(--fs-blue); }
+  .score-chip .p { font-size: 12px; color: var(--fs-muted); margin-top: 2px; }
+  .score-chip .odd { margin-top: 6px; font-weight: 700; font-size: 13px;
+    background: var(--fs-yellow); border-radius: 3px; padding: 3px 0; }
+  .score-chip.best { border-color: var(--fs-yellow); background: #fffbe6; }
 
-  /* сводка исходов */
-  .outcomes { display: flex; gap: 10px; margin-top: 14px; }
-  .outcome {
-    flex: 1; text-align: center; padding: 12px;
-    background: var(--panel); border-radius: 10px;
-    border: 1px solid rgba(255,255,255,.08);
-  }
-  .outcome .v { font-size: 19px; font-weight: 700; color: var(--accent); }
-  .outcome .l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  /* Исходы — в стиле кнопок 1 X 2 */
+  .outcomes { display: flex; gap: 8px; padding: 12px 14px; }
+  .out-btn { flex: 1; text-align: center; padding: 10px 4px; border-radius: 4px;
+    border: 1px solid #e0e6ea; background: #f8fafb; }
+  .out-btn .v { font-weight: 900; font-size: 16px; }
+  .out-btn .l { font-size: 11px; color: var(--fs-muted); margin-top: 2px; }
+  .out-btn.w1 .v { color: var(--fs-green); }
+  .out-btn.wx .v { color: #555; }
+  .out-btn.w2 .v { color: var(--fs-red); }
 
-  /* матрица */
-  .matrix { border-collapse: collapse; margin-top: 8px; width: 100%; max-width: 420px; }
-  .matrix th, .matrix td {
-    border: 1px solid rgba(255,255,255,.08);
-    padding: 8px 10px; text-align: center; font-size: 13px;
-  }
-  .matrix th { color: var(--muted); font-weight: 600; background: var(--panel); }
-  .matrix td { background: rgba(76,175,80,.08); }
-  .matrix td.hi { background: rgba(255,179,0,.25); font-weight: 700; }
+  /* Матрица */
+  .matrix-wrap { padding: 12px 14px 16px; overflow-x: auto; }
+  table.matrix { border-collapse: collapse; width: 100%; font-size: 13px; }
+  .matrix th, .matrix td { border: 1px solid #e0e6ea; padding: 7px 9px; text-align: center; }
+  .matrix th { background: var(--fs-dark); color: #fff; font-size: 12px; }
+  .matrix td { background: #fff; }
+  .matrix td.hi { background: var(--fs-yellow); font-weight: 900; }
 
-  .note { margin-top: 20px; font-size: 12px; color: var(--muted); text-align: center; }
+  .foot { text-align: center; font-size: 11px; color: var(--fs-muted); padding: 10px; }
 
   @media (max-width: 560px) {
-    .vs-row { flex-direction: column; }
-    .vs { padding: 8px 0; }
+    .match-row { flex-direction: column; }
+    .vs-badge { margin: 6px 0; }
+    .outcomes { flex-wrap: wrap; }
+    .out-btn { min-width: 45%; }
   }
 </style>
 </head>
 <body>
+
+<div class="topbar">
+  <div class="logo">Flash<span>Calc</span></div>
+  <nav>
+    <a class="active" href="#">Точный счёт</a>
+    <a href="#">Исходы</a>
+    <a href="#">Тоталы</a>
+  </nav>
+</div>
+<div class="subbar">
+  <span class="on">Футбол</span><span>Хоккей</span><span>Баскетбол</span><span>Теннис</span>
+</div>
+
 <div class="wrap">
 
-  <header>
-    <h1>⚽ Точный <span>счёт</span></h1>
-    <p>Вероятности счёта матча на основе статистики команд</p>
-  </header>
-
-  <!-- Ввод: две команды -->
-  <div class="vs-row">
-    <div class="team-card">
-      <h2>🏠 Хозяева</h2>
-      <div class="sub">Например: Спартак</div>
-      <div class="team-input">
-        <label>Название команды</label>
-        <input placeholder="Спартак">
-        <div class="stats-grid">
-          <div>
-            <label>Забито дома (ср.)</label>
-            <input value="1.9" inputmode="decimal">
-          </div>
-          <div>
-            <label>Пропущено дома (ср.)</label>
-            <input value="0.8" inputmode="decimal">
-          </div>
+  <!-- Матч -->
+  <div class="panel">
+    <div class="panel-head"><span class="country">Россия · Премьер-лига</span><span>Расчёт матча</span></div>
+    <div class="match-row">
+      <div class="team-side">
+        <div class="team-name">Спартак <span class="tag">(дома)</span></div>
+        <div class="team-stats">
+          <div><span class="lbl">Забито дома</span><input value="1.9" inputmode="decimal"></div>
+          <div><span class="lbl">Пропущено</span><input value="0.8" inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="team-side">
+        <div class="team-name">Динамо <span class="tag">(в гостях)</span></div>
+        <div class="team-stats">
+          <div><span class="lbl">Забито в гостях</span><input value="1.2" inputmode="decimal"></div>
+          <div><span class="lbl">Пропущено</span><input value="1.4" inputmode="decimal"></div>
         </div>
       </div>
     </div>
-
-    <div class="vs">VS</div>
-
-    <div class="team-card">
-      <h2>✈️ Гости</h2>
-      <div class="sub">Например: Динамо</div>
-      <div class="team-input">
-        <label>Название команды</label>
-        <input placeholder="Динамо">
-        <div class="stats-grid">
-          <div>
-            <label>Забито в гостях (ср.)</label>
-            <input value="1.2" inputmode="decimal">
-          </div>
-          <div>
-            <label>Пропущено в гостях (ср.)</label>
-            <input value="1.4" inputmode="decimal">
-          </div>
-        </div>
-      </div>
+    <div class="params">
+      <label>Средний тотал лиги</label><input value="2.6" inputmode="decimal">
+      <label>Матчей в выборке</label><input value="15" inputmode="numeric">
     </div>
   </div>
 
-  <!-- Общие параметры лиги -->
-  <div class="league-row">
-    <label>Средний тотал лиги:</label>
-    <input value="2.6" inputmode="decimal">
-    <label>Матчей в выборке:</label>
-    <input value="15" inputmode="numeric">
-  </div>
+  <button class="calc-btn">РАССЧИТАТЬ ВЕРОЯТНОСТИ</button>
 
-  <button class="calc-btn">Рассчитать вероятности</button>
-
-  <!-- Результаты (пока заглушки) -->
+  <!-- Результаты (заглушки) -->
   <div class="results">
-    <h3>Топ вероятных счетов</h3>
-    <div class="top-scores">
-      <div class="score-chip best"><div class="s">1:0</div><div class="p">12,4%</div></div>
-      <div class="score-chip"><div class="s">1:1</div><div class="p">11,8%</div></div>
-      <div class="score-chip"><div class="s">2:0</div><div class="p">10,5%</div></div>
-      <div class="score-chip"><div class="s">2:1</div><div class="p">8,9%</div></div>
-      <div class="score-chip"><div class="s">0:0</div><div class="p">8,2%</div></div>
+    <div class="panel">
+      <div class="panel-head"><span class="country">Топ вероятных счетов</span><span>Показать все ›</span></div>
+      <div class="scores-row">
+        <div class="score-chip best"><div class="s">1:0</div><div class="p">12,4%</div><div class="odd">8.05</div></div>
+        <div class="score-chip"><div class="s">1:1</div><div class="p">11,8%</div><div class="odd">8.47</div></div>
+        <div class="score-chip"><div class="s">2:0</div><div class="p">10,5%</div><div class="odd">9.52</div></div>
+        <div class="score-chip"><div class="s">2:1</div><div class="p">8,9%</div><div class="odd">11.2</div></div>
+        <div class="score-chip"><div class="s">0:0</div><div class="p">8,2%</div><div class="odd">12.2</div></div>
+      </div>
     </div>
 
-    <h3 style="margin-top:22px">Исходы и тоталы</h3>
-    <div class="outcomes">
-      <div class="outcome"><div class="v">54%</div><div class="l">Победа 1</div></div>
-      <div class="outcome"><div class="v">24%</div><div class="l">Ничья</div></div>
-      <div class="outcome"><div class="v">22%</div><div class="l">Победа 2</div></div>
-    </div>
-    <div class="outcomes">
-      <div class="outcome"><div class="v">58%</div><div class="l">Тотал > 2,5</div></div>
-      <div class="outcome"><div class="v">63%</div><div class="l">Обе забьют</div></div>
+    <div class="panel">
+      <div class="panel-head"><span class="country">Исходы и тоталы</span></div>
+      <div class="outcomes">
+        <div class="out-btn w1"><div class="v">54%</div><div class="l">Победа 1</div></div>
+        <div class="out-btn wx"><div class="v">24%</div><div class="l">Ничья</div></div>
+        <div class="out-btn w2"><div class="v">22%</div><div class="l">Победа 2</div></div>
+      </div>
+      <div class="outcomes">
+        <div class="out-btn"><div class="v">58%</div><div class="l">Тотал > 2,5</div></div>
+        <div class="out-btn"><div class="v">63%</div><div class="l">Обе забьют</div></div>
+      </div>
     </div>
 
-    <h3 style="margin-top:22px">Матрица счёта</h3>
-    <table class="matrix">
-      <tr><th>↓ хозяева / гости →</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
-      <tr><th>0</th><td>8,2</td><td>7,1</td><td>3,1</td><td>0,9</td><td>0,2</td></tr>
-      <tr><th>1</th><td class="hi">12,4</td><td>11,8</td><td>5,1</td><td>1,5</td><td>0,3</td></tr>
-      <tr><th>2</th><td>10,5</td><td>10,0</td><td>4,3</td><td>1,3</td><td>0,3</td></tr>
-      <tr><th>3</th><td>6,7</td><td>6,4</td><td>2,7</td><td>0,8</td><td>0,2</td></tr>
-      <tr><th>4</th><td>3,2</td><td>3,0</td><td>1,3</td><td>0,4</td><td>0,1</td></tr>
-    </table>
+    <div class="panel">
+      <div class="panel-head"><span class="country">Матрица счёта</span></div>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <tr><th>↓ хоз / гост →</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+          <tr><th>0</th><td>8,2</td><td>7,1</td><td>3,1</td><td>0,9</td><td>0,2</td></tr>
+          <tr><th>1</th><td class="hi">12,4</td><td>11,8</td><td>5,1</td><td>1,5</td><td>0,3</td></tr>
+          <tr><th>2</th><td>10,5</td><td>10,0</td><td>4,3</td><td>1,3</td><td>0,3</td></tr>
+          <tr><th>3</th><td>6,7</td><td>6,4</td><td>2,7</td><td>0,8</td><td>0,2</td></tr>
+          <tr><th>4</th><td>3,2</td><td>3,0</td><td>1,3</td><td>0,4</td><td>0,1</td></tr>
+        </table>
+      </div>
+    </div>
 
-    <div class="note">Числа на макете — примерные, после подключения расчёта они будут живыми.</div>
+    <div class="foot">Числа на макете — примерные, после подключения расчёта станут живыми.</div>
   </div>
 
 </div>
