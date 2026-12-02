@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111820">
+<title>ODDS INTELLIGENCE</title>
+<style>
+:root{
+ --bg:#0d141b;--bg2:#111b24;--panel:#17232e;--panel2:#1c2a36;--line:#2b3b48;
+ --text:#edf3f7;--muted:#91a2af;--teal:#29c6b0;--teal2:#168f86;--red:#f07878;
+ --amber:#e5b968;--blue:#77aee8;--shadow:0 16px 40px rgba(0,0,0,.24);
+}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 18% 0%,#1a2b36 0,transparent 36%),linear-gradient(145deg,#0b1218,#101a23 55%,#0d151d);color:var(--text);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit} button{cursor:pointer}
+.app{max-width:1480px;margin:auto;padding:22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:13px}.brand-mark{width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#2bd2bd,#167c79);display:grid;place-items:center;color:#071b1a;font-weight:900;font-size:19px;box-shadow:0 8px 25px #18a99a44}
+.brand h1{font-size:18px;letter-spacing:2px;margin:0;font-weight:800}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2.2px;margin-top:3px}
+.header-right{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+.status-dot{width:7px;height:7px;background:var(--teal);border-radius:50%;display:inline-block;margin-right:6px;box-shadow:0 0 12px var(--teal)}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px}
+.sidebar{background:rgba(20,31,41,.82);border:1px solid var(--line);border-radius:18px;padding:13px;height:max-content;position:sticky;top:15px}
+.nav-label{color:#718391;font-size:10px;letter-spacing:1.6px;padding:9px 10px 7px}
+.nav-btn{width:100%;border:0;background:transparent;color:#aab8c2;text-align:left;padding:12px 11px;border-radius:11px;display:flex;align-items:center;gap:11px;margin:2px 0;font-weight:600}
+.nav-btn:hover,.nav-btn.active{background:#243743;color:#eaf8f6}.nav-btn.active{box-shadow:inset 3px 0 var(--teal)}
+.nav-icon{width:22px;text-align:center;color:var(--teal);font-size:16px}
+.side-note{border-top:1px solid var(--line);margin-top:13px;padding:13px 10px 4px;color:#718391;font-size:11px}
+main{min-width:0}
+.page{display:none}.page.active{display:block}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin:4px 0 18px}
+.eyebrow{font-size:10px;letter-spacing:1.8px;color:var(--teal);font-weight:800}
+h2{font-size:25px;margin:4px 0 0;letter-spacing:-.4px} .sub{color:var(--muted);margin-top:5px;font-size:12px}
+.btn{border:1px solid var(--line);background:#22323e;color:var(--text);padding:10px 14px;border-radius:10px;font-weight:700;transition:.18s}
+.btn:hover{border-color:#4b6a78;transform:translateY(-1px)}.btn.primary{background:linear-gradient(135deg,#29c6b0,#168d86);color:#06201e;border:0}.btn.ghost{background:transparent}.btn.danger{background:#482a30;border-color:#75414a;color:#ffb5b5}.btn.small{padding:7px 10px;font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:17px 0 20px}
+.feature-card{background:linear-gradient(145deg,#1b2b37,#14212b);border:1px solid #304451;border-radius:16px;padding:17px;min-height:135px;position:relative;overflow:hidden;cursor:pointer;transition:.2s}
+.feature-card:hover{transform:translateY(-3px);border-color:#3e8b88;box-shadow:var(--shadow)}
+.feature-card:after{content:"";position:absolute;width:100px;height:100px;border-radius:50%;right:-30px;bottom:-45px;background:#29c6b011}
+.feature-icon{width:36px;height:36px;border-radius:11px;background:#29c6b01c;color:var(--teal);display:grid;place-items:center;font-size:18px;margin-bottom:12px}
+.feature-card strong{display:block;font-size:14px}.feature-card span{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.panel{background:linear-gradient(145deg,rgba(25,39,50,.96),rgba(19,30,40,.96));border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:15px;box-shadow:0 8px 25px rgba(0,0,0,.10)}
+.panel-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.panel-title h3{margin:0;font-size:15px}.muted{color:var(--muted)}.tiny{font-size:11px}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.spacer{flex:1}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field label{font-size:11px;color:var(--muted);font-weight:700}
+input,select{width:100%;background:#0f1921;color:var(--text);border:1px solid #344653;border-radius:9px;padding:10px 11px;outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #29c6b018}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pills{display:flex;gap:7px;flex-wrap:wrap}.pill{border:1px solid #344653;color:#aebdc7;background:#111c25;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:700}.pill.active{background:#1e504e;border-color:#2b9e93;color:#d8fffa}
+.market-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.market{background:#14212b;border:1px solid #304451;border-radius:12px;padding:12px 10px;text-align:left;color:var(--text);font-weight:700}
+.market small{display:block;color:var(--muted);font-weight:400;font-size:10px;margin-top:4px}.market.active{border-color:var(--teal);background:#193b3c}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:570px}th,td{padding:11px 12px;border-bottom:1px solid #293945;text-align:left;font-size:12px}th{background:#1d2c37;color:#9eb0bc;font-size:10px;letter-spacing:.6px;text-transform:uppercase}tr:last-child td{border-bottom:0}
+td input{padding:8px 9px;min-width:80px}.empty{padding:28px;text-align:center;color:var(--muted)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 13px}.tab{border:1px solid #344653;background:#111c25;color:#aebdc7;border-radius:9px;padding:9px 13px;font-size:12px;font-weight:700}.tab.active{background:#1e504e;border-color:#2b9e93;color:#e1fffb}
+.bookmark{display:flex;align-items:center;gap:7px;border:1px solid #344653;border-radius:9px;padding:8px 11px;background:#111c25;font-size:12px}.bookmark input{width:auto;accent-color:var(--teal)}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{background:#111c25;border:1px solid #2c3d49;border-radius:12px;padding:13px}.stat b{font-size:22px;display:block}.stat span{font-size:10px;color:var(--muted)}
+.match-list{display:grid;gap:9px}.match-card{border:1px solid #30414d;background:#14212b;border-radius:12px;padding:13px}.match-top{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px}.match-teams{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:11px 0;font-weight:700}.score{font-size:20px;color:var(--teal);font-weight:800;white-space:nowrap}.match-actions{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap}
+.checkline{display:flex;align-items:center;gap:9px;color:#c4d0d7;font-size:12px}.checkline input{width:auto;accent-color:var(--teal)}
+.modal-backdrop{position:fixed;inset:0;background:#05090dcc;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal-backdrop.show{display:flex}.modal{width:min(440px,100%);background:#1a2934;border:1px solid #455b69;border-radius:16px;padding:20px;box-shadow:var(--shadow)}.modal h3{margin:0 0 8px}.modal p{color:var(--muted);font-size:13px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#d9fff8;color:#07302b;padding:10px 16px;border-radius:10px;font-weight:700;display:none;z-index:30;box-shadow:var(--shadow)}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(2,1fr)}.market-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.app{padding:13px}.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto;gap:4px;padding:7px}.nav-label,.side-note{display:none}.nav-btn{white-space:nowrap;width:auto;padding:10px 12px}.nav-icon{display:none}header{margin-bottom:16px}.header-right{display:none}.page-head{align-items:flex-start;flex-direction:column}.stat-grid{grid-template-columns:repeat(2,1fr)}.market-grid{grid-template-columns:repeat(2,1fr)}.panel{padding:13px}.grid3{grid-template-columns:1fr}}
+@media(max-width:420px){.cards{gap:8px}.feature-card{padding:12px;min-height:125px}.feature-card strong{font-size:12px}.feature-card span{font-size:10px}.brand h1{font-size:15px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="brand-mark">OI</div><div><h1>ODDS INTELLIGENCE</h1><small>FOOTBALL ODDS ANALYTICS</small></div></div>
+ <div class="header-right"><span><i class="status-dot"></i>Локальная база активна</span><span id="headerDate"></span></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+ <div class="nav-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+ <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>Главная</button>
+ <button class="nav-btn" data-page="movement"><span class="nav-icon">↗</span>Движение линии</button>
+ <button class="nav-btn" data-page="fair"><span class="nav-icon">◎</span>Честные коэффициенты</button>
+ <button class="nav-btn" data-page="value"><span class="nav-icon">◇</span>Поиск преимущества</button>
+ <button class="nav-btn" data-page="markets"><span class="nav-icon">▦</span>Анализ рынков</button>
+ <div class="nav-label">ДАННЫЕ</div>
+ <button class="nav-btn" data-page="bookmakers"><span class="nav-icon">♙</span>Букмекеры</button>
+ <button class="nav-btn" data-page="database"><span class="nav-icon">▤</span>База матчей</button>
+ <button class="nav-btn" data-page="analytics"><span class="nav-icon">⌁</span>Конструктор аналитики</button>
+ <div class="side-note">Данные сохраняются на этом устройстве автоматически.</div>
+</aside>
+<main>
+<section class="page active" id="page-home">
+ <div class="page-head"><div><div class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</div><h2>Анализ букмекерской линии</h2><div class="sub">Сравнивай движение коэффициентов и сохраняй историю матчей.</div></div><button class="btn primary" onclick="openMatchModal()">＋ Новый матч</button></div>
+ <div class="cards">
+  <div class="feature-card" onclick="go('movement')"><div class="feature-icon">↗</div><strong>Движение линии</strong><span>Открытие · перед матчем · лайв</span></div>
+  <div class="feature-card" onclick="go('fair')"><div class="feature-icon">◎</div><strong>Честные коэффициенты</strong><span>Снятие маржи и рыночный ориентир</span></div>
+  <div class="feature-card" onclick="go('value')"><div class="feature-icon">◇</div><strong>Поиск преимущества</strong><span>Сравнение вероятности и цены</span></div>
+  <div class="feature-card" onclick="go('markets')"><div class="feature-icon">▦</div><strong>Анализ рынков</strong><span>Исходы, тоталы и другие рынки</span></div>
+ </div>
+ <div class="panel">
+  <div class="panel-title"><h3>Рабочая карточка матча</h3><span class="tiny muted">Быстрый доступ</span></div>
+  <div class="grid2">
+   <div class="field"><label>Хозяева</label><input id="quickHome" placeholder="Название команды"></div>
+   <div class="field"><label>Гости</label><input id="quickAway" placeholder="Название команды"></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" onclick="createQuickMatch()">Создать матч</button><button class="btn" onclick="go('database')">Открыть базу матчей</button></div>
+ </div>
+ <div class="panel">
+  <div class="panel-title"><h3>Последние матчи</h3><button class="btn small ghost" onclick="go('database')">Вся база →</button></div>
+  <div id="homeRecent" class="match-list"><div class="empty">Пока нет сохранённых матчей. Добавь первый матч.</div></div>
+ </div>
+</section>
+
+<section class="page" id="page-movement">
+ <div class="page-head"><div><div class="eyebrow">MARKET MOVEMENT</div><h2>Движение линии</h2><div class="sub">Три контрольные точки — без промежуточных временных отметок.</div></div></div>
+ <div class="panel">
+  <div class="panel-title"><h3>Выбор матча и рынка</h3></div>
+  <div class="grid2"><div class="field"><label>Матч</label><select id="movementMatch" onchange="renderOddsTable()"></select></div><div class="field"><label>Рынок</label><select id="movementMarket" onchange="renderOddsTable()"></select></div></div>
+  <div class="panel-title" style="margin-top:18px"><h3>Временная точка</h3></div>
+  <div class="tabs" id="timeTabs">
+   <button class="tab active" data-time="open">Открытие линии</button><button class="tab" data-time="pre">Перед матчем</button><button class="tab" data-time="live">Лайв</button>
+  </div>
+  <div class="panel-title"><h3>Букмекер</h3><span class="tiny muted">Переключай вкладки снизу</span></div>
+  <div id="bookTabs" class="tabs"></div>
+  <div id="oddsEntry"></div>
+ </div>
+ <div class="panel">
+  <div class="panel-title"><h3>Сравнение движения</h3><span class="tiny muted">Открытие → перед матчем → лайв</span></div>
+  <div id="movementSummary" class="empty">Выбери матч, чтобы увидеть сравнение.</div>
+ </div>
+</section>
+
+<section class="page" id="page-fair">
+ <div class="page-head"><div><div class="eyebrow">FAIR ODDS</div><h2>Честные коэффициенты</h2><div class="sub">Расчёт без маржи по каждому букмекеру и общий рыночный ориентир.</div></div></div>
+ <div class="panel"><div class="grid2"><div class="field"><label>Матч</label><select id="fairMatch" onchange="renderFair()"></select></div><div class="field"><label>Рынок</label><select id="fairMarket" onchange="renderFair()"></select></div></div></div>
+ <div class="panel"><div class="panel-title"><h3>Честные коэффициенты букмекеров</h3></div><div id="fairTable" class="empty">Добавь коэффициенты для полного рынка.</div></div>
+ <div class="panel"><div class="panel-title"><h3>Общий рыночный ориентир</h3></div><div id="fairAverage" class="empty">Среднее значение рассчитывается по доступным полным рынкам.</div></div>
+</section>
+
+<section class="page" id="page-value">
+ <div class="page-head"><div><div class="eyebrow">VALUE FINDER</div><h2>Поиск преимущества</h2><div class="sub">Сравнение введённого коэффициента с вероятностью без маржи.</div></div></div>
+ <div class="panel">
+  <div class="grid2"><div class="field"><label>Матч</label><select id="valueMatch" onchange="renderValue()"></select></div><div class="field"><label>Рынок</label><select id="valueMarket" onchange="renderValue()"></select></div></div>
+  <p class="tiny muted">Положительный EV показывает математическое расхождение относительно выбранного рыночного ориентира. Это не гарантия результата.</p>
+ </div>
+ <div class="panel"><div class="panel-title"><h3>Найденные расхождения</h3></div><div id="valueTable" class="empty">Недостаточно данных для расчёта.</div></div>
+</section>
+
+<section class="page" id="page-markets">
+ <div class="page-head"><div><div class="eyebrow">MARKET BUILDER</div><h2>Анализ рынков</h2><div class="sub">Основные рынки и возможность добавлять собственные.</div></div><button class="btn primary" onclick="addCustomMarket()">＋ Добавить рынок</button></div>
+ <div class="panel"><div class="market-grid" id="marketCards"></div></div>
+ <div class="panel"><div class="panel-title"><h3 id="marketDetailTitle">Выбери рынок</h3></div><div id="marketDetail" class="muted">Выбери карточку рынка выше. Его коэффициенты будут доступны в конструкторе линии.</div></div>
+</section>
+
+<section class="page" id="page-bookmakers">
+ <div class="page-head"><div><div class="eyebrow">BOOKMAKER BUILDER</div><h2>Конструктор букмекеров</h2><div class="sub">Добавляй только те букмекерские конторы, которые тебе нужны.</div></div><button class="btn primary" onclick="addBookmaker()">＋ Добавить букмекера</button></div>
+ <div class="panel"><div class="panel-title"><h3>Мои букмекеры</h3><span class="tiny muted">Отметь тех, кто участвует в сравнении</span></div><div id="bookmakerList"></div></div>
+</section>
+
+<section class="page" id="page-database">
+ <div class="page-head"><div><div class="eyebrow">MATCH DATABASE</div><h2>База матчей</h2><div class="sub">Матчи, коэффициенты и фактические результаты в одном месте.</div></div><button class="btn primary" onclick="openMatchModal()">＋ Добавить матч</button></div>
+ <div class="stat-grid" id="dbStats"></div>
+ <div class="panel"><div class="row"><div class="field" style="flex:1"><label>Поиск матча или команды</label><input id="matchSearch" placeholder="Начни вводить название..." oninput="renderDatabase()"></div><button class="btn" onclick="exportData()">Экспорт JSON</button><label class="btn" for="importFile">Импорт JSON</label><input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)"></div></div>
+ <div class="panel"><div class="panel-title"><h3>Сохранённые матчи</h3></div><div id="matchList" class="match-list"></div></div>
+</section>
+
+<section class="page" id="page-analytics">
+ <div class="page-head"><div><div class="eyebrow">ANALYTICS BUILDER</div><h2>Конструктор аналитики</h2><div class="sub">Выбирай аналитические блоки, которые нужны в рабочем пространстве.</div></div></div>
+ <div class="panel"><div class="panel-title"><h3>Доступные блоки</h3><span class="tiny muted">Можно включать и отключать</span></div><div id="analyticsOptions"></div><hr><button class="btn primary" onclick="saveAnalytics()">Сохранить настройки</button></div>
+ <div class="panel"><div class="panel-title"><h3>Мой набор аналитики</h3></div><div id="analyticsPreview" class="muted">Выбери блоки выше.</div></div>
+</section>
+</main></div></div>
+
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modalContent"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const DEFAULT_MARKETS=[
+ {id:'1x2',name:'Исходы',desc:'П1 · Х · П2',outcomes:['П1','Х','П2'],builtin:true},
+ {id:'total',name:'Тотал матча',desc:'ТБ / ТМ',outcomes:['ТБ 0.5','ТМ 0.5','ТБ 1.5','ТМ 1.5','ТБ 2.5','ТМ 2.5','ТБ 3.5','ТМ 3.5','ТБ 4.5','ТМ 4.5','ТБ 5.5','ТМ 5.5'],builtin:true},
+ {id:'btts',name:'Обе забьют',desc:'Да · Нет',outcomes:['Да','Нет'],builtin:true},
+ {id:'teamtotal',name:'Индивидуальные тоталы',desc:'Хозяева · гости',outcomes:['Хозяева ТБ 0.5','Хозяева ТМ 0.5','Хозяева ТБ 1.5','Хозяева ТМ 1.5','Гости ТБ 0.5','Гости ТМ 0.5','Гости ТБ 1.5','Гости ТМ 1.5'],builtin:true}
+];
+const ANALYTICS_BLOCKS=[
+ ['movement','Движение коэффициентов','Рост, падение и изменение линии'],
+ ['comparison','Сравнение букмекеров','Сравнение цен разных контор'],
+ ['change','Процент изменения','Изменение коэффициента в процентах'],
+ ['fair','Честные коэффициенты','Расчёт без букмекерской маржи'],
+ ['probability','Рыночная вероятность','Вероятность по коэффициентам'],
+ ['value','Поиск Value','Математическое расхождение'],
+ ['history','История движения','Сохранённые изменения линии'],
+ ['chart','График коэффициентов','Визуальная история линии']
+];
+const STORAGE='odds_intelligence_v1';
+let state=loadState();
+let currentTime='open',currentBook=state.books[0]?.id||'',currentMarket='1x2',currentDetailMarket='1x2';
+function uid(){return 'id'+Math.random().toString(36).slice(2,10)}
+function loadState(){try{let x=JSON.parse(localStorage.getItem(STORAGE));if(x)return {...x,markets:x.markets||DEFAULT_MARKETS,books:x.books||[],matches:x.matches||[],analytics:x.analytics||ANALYTICS_BLOCKS.map(x=>x[0])}}catch(e){}return {markets:DEFAULT_MARKETS.map(x=>({...x})),books:[],matches:[],analytics:ANALYTICS_BLOCKS.map(x=>x[0])}}
+function save(){localStorage.setItem(STORAGE,JSON.stringify(state));}
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='movement')refreshSelectors();if(page==='fair'||page==='value')refreshSelectors();if(page==='database')renderDatabase();if(page==='bookmakers')renderBookmakers();if(page==='markets')renderMarkets();if(page==='analytics')renderAnalytics();window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+document.getElementById('headerDate').textContent=new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'});
+function activeBooks(){return state.books.filter(b=>b.enabled)}
+function getMarket(id){return state.markets.find(m=>m.id===id)||state.markets[0]}
+function getMatch(id){return state.matches.find(m=>m.id===id)}
+function getOdds(m,bk,market,time){m.odds=m.odds||{};m.odds[bk]=m.odds[bk]||{};m.odds[bk][market]=m.odds[bk][market]||{open:{},pre:{},live:{}};return m.odds[bk][market][time]||(m.odds[bk][market][time]={})}
+function refreshSelectors(){
+ ['movementMatch','fairMatch','valueMatch'].forEach(id=>{let el=document.getElementById(id);if(!el)return;let old=el.value;el.innerHTML=state.matches.map(m=>`<option value="${m.id}">${esc(m.home)} — ${esc(m.away)}</option>`).join('')||'<option value="">Нет матчей</option>';if(state.matches.some(m=>m.id===old))el.value=old});
+ ['movementMarket','fairMarket','valueMarket'].forEach(id=>{let el=document.getElementById(id);if(!el)return;let old=el.value;el.innerHTML=state.markets.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');if(state.markets.some(m=>m.id===old))el.value=old});
+ renderOddsTable();renderFair();renderValue();
+}
+document.querySelectorAll('#timeTabs .tab').forEach(b=>b.addEventListener('click',()=>{currentTime=b.dataset.time;document.querySelectorAll('#timeTabs .tab').forEach(x=>x.classList.toggle('active',x===b));renderOddsTable()}));
+function renderOddsTable(){
+ let match=getMatch(document.getElementById('movementMatch')?.value),market=getMarket(document.getElementById('movementMarket')?.value||'1x2');
+ let tabs=document.getElementById('bookTabs'),entry=document.getElementById('oddsEntry');
+ if(!match){tabs.innerHTML='';entry.innerHTML='<div class="empty">Сначала добавь матч в базу.</div>';document.getElementById('movementSummary').innerHTML='Нет выбранного матча.';return}
+ let books=state.books;
+ if(!books.length){tabs.innerHTML='<button class="tab" onclick="addBookmaker()">＋ Добавить букмекера</button>';entry.innerHTML='<div class="empty">Добавь букмекера, затем заполни коэффициенты.</div>';return}
+ if(!books.some(b=>b.id===currentBook))currentBook=books[0].id;
+ tabs.innerHTML=books.map(b=>`<button class="tab ${b.id===currentBook?'active':''}" onclick="selectBook('${b.id}')">${esc(b.name)}${b.enabled?'':' · выкл.'}</button>`).join('')+`<button class="tab" onclick="addBookmaker()">＋ Добавить</button>`;
+ let b=books.find(x=>x.id===currentBook),vals=getOdds(match,b.id,market.id,currentTime);
+ entry.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><div><b>${esc(b.name)}</b><div class="tiny muted">${esc(market.name)} · ${timeLabel(currentTime)}</div></div><span class="tiny muted">${b.enabled?'Участвует в сравнении':'Отключён из сравнения'}</span></div><div class="table-wrap"><table><thead><tr><th>Исход / линия</th><th>Коэффициент</th></tr></thead><tbody>${market.outcomes.map((o,i)=>`<tr><td>${esc(o)}</td><td><input inputmode="decimal" placeholder="Например, 2.15" value="${esc(vals[o]??'')}" onchange="setOdd('${match.id}','${b.id}','${market.id}','${currentTime}',${JSON.stringify(o)},this.value)"></td></tr>`).join('')}</tbody></table></div><div class="row" style="margin-top:12px"><button class="btn primary" onclick="save()">Сохранить коэффициенты</button><button class="btn" onclick="clearCurrentOdds()">Очистить эту точку</button></div>`;
+ renderMovementSummary(match,market);
+}
+function timeLabel(t){return ({open:'Открытие линии',pre:'Перед матчем',live:'Лайв'})[t]}
+function selectBook(id){currentBook=id;renderOddsTable()}
+function setOdd(mid,bid,market,time,outcome,value){let m=getMatch(mid);let v=value.trim().replace(',','.');let obj=getOdds(m,bid,market,time);if(v===''||!Number.isFinite(Number(v)))delete obj[outcome];else obj[outcome]=Number(v);save();renderMovementSummary(m,getMarket(market))}
+function clearCurrentOdds(){let m=getMatch(document.getElementById('movementMatch').value);if(!m)return;let market=document.getElementById('movementMarket').value;let obj=getOdds(m,currentBook,market,currentTime);Object.keys(obj).forEach(k=>delete obj[k]);save();renderOddsTable();toast('Коэффициенты очищены')}
+function renderMovementSummary(m,market){
+ let html='<div class="table-wrap"><table><thead><tr><th>Букмекер / исход</th><th>Открытие</th><th>Перед матчем</th><th>Лайв</th><th>Изменение</th></tr></thead><tbody>';
+ activeBooks().forEach(b=>market.outcomes.forEach(o=>{let a=getOdds(m,b.id,market.id,'open')[o],p=getOdds(m,b.id,market.id,'pre')[o],l=getOdds(m,b.id,market.id,'live')[o];let delta=(a&&p)?((p/a-1)*100):null;html+=`<tr><td>${esc(b.name)} · ${esc(o)}</td><td>${fmt(a)}</td><td>${fmt(p)}</td><td>${fmt(l)}</td><td style="color:${delta===null?'var(--muted)':delta<0?'var(--red)':'var(--teal)'}">${delta===null?'—':(delta>0?'+':'')+delta.toFixed(1)+'%'}</td></tr>`}));
+ html+='</tbody></table></div>';document.getElementById('movementSummary').innerHTML=activeBooks().length?html:'Включи хотя бы одного букмекера для сравнения.';
+}
+function fmt(v){return v===undefined||v===null?'—':Number(v).toFixed(2)}
+function implied(vals){let sum=vals.reduce((a,v)=>a+1/v,0);return vals.map(v=>(1/v)/sum)}
+function renderFair(){
+ let m=getMatch(document.getElementById('fairMatch')?.value),market=getMarket(document.getElementById('fairMarket')?.value||'1x2'),out=document.getElementById('fairTable'),avg=document.getElementById('fairAverage');if(!out)return;
+ if(!m){out.innerHTML='Добавь матч в базу.';avg.innerHTML='';return}
+ let rows=[],marketProbs=[];
+ activeBooks().forEach(b=>{let vals=market.outcomes.map(o=>Number(getOdds(m,b.id,market.id,'pre')[o]));if(vals.every(v=>v>1)){let ps=implied(vals);marketProbs.push(ps);market.outcomes.forEach((o,i)=>rows.push({book:b.name,out:o,prob:ps[i],fair:1/ps[i]}))}});
+ out.innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Букмекер</th><th>Исход</th><th>Вероятность без маржи</th><th>Честный кэф.</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.book)}</td><td>${esc(r.out)}</td><td>${(r.prob*100).toFixed(1)}%</td><td><b>${r.fair.toFixed(2)}</b></td></tr>`).join('')}</tbody></table></div>`:'Нужны коэффициенты перед матчем по всем исходам рынка у букмекера.';
+ if(marketProbs.length){let p=market.outcomes.map((_,i)=>marketProbs.reduce((s,x)=>s+x[i],0)/marketProbs.length);avg.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Исход</th><th>Средняя вероятность</th><th>Общий честный кэф.</th></tr></thead><tbody>${market.outcomes.map((o,i)=>`<tr><td>${esc(o)}</td><td>${(p[i]*100).toFixed(1)}%</td><td><b>${(1/p[i]).toFixed(2)}</b></td></tr>`).join('')}</tbody></table></div>`}else avg.innerHTML='Пока нет полных рынков для общего ориентира.';
+}
+function renderValue(){
+ let m=getMatch(document.getElementById('valueMatch')?.value),market=getMarket(document.getElementById('valueMarket')?.value||'1x2'),out=document.getElementById('valueTable');if(!out)return;if(!m){out.innerHTML='Добавь матч.';return}
+ let sets=[];activeBooks().forEach(b=>{let vals=market.outcomes.map(o=>Number(getOdds(m,b.id,market.id,'pre')[o]));if(vals.every(v=>v>1)){let probs=implied(vals);market.outcomes.forEach((o,i)=>{activeBooks().forEach(other=>{let odd=Number(getOdds(m,other.id,market.id,'pre')[o]);if(odd>1)sets.push({book:other.name,out:o,odd,prob:probs[i],ev:(odd*probs[i]-1)*100})})})}});
+ out.innerHTML=sets.length?`<div class="table-wrap"><table><thead><tr><th>Букмекер</th><th>Исход</th><th>Кэф.</th><th>Рыночная вероятность</th><th>EV</th></tr></thead><tbody>${sets.map(r=>`<tr><td>${esc(r.book)}</td><td>${esc(r.out)}</td><td>${r.odd.toFixed(2)}</td><td>${(r.prob*100).toFixed(1)}%</td><td style="color:${r.ev>=0?'var(--teal)':'var(--red)'}"><b>${r.ev>=0?'+':''}${r.ev.toFixed(1)}%</b></td></tr>`).join('')}</tbody></table></div>`:'Нужны полные коэффициенты перед матчем минимум у одного букмекера и сравниваемые коэффициенты у других.';
+}
+function renderMarkets(){
+ let box=document.getElementById('marketCards');box.innerHTML=state.markets.map(m=>`<button class="market ${m.id===currentDetailMarket?'active':''}" onclick="selectMarketDetail('${m.id}')">${esc(m.name)}<small>${esc(m.desc||'Пользовательский рынок')}</small></button>`).join('');
+ selectMarketDetail(currentDetailMarket);
+}
+function selectMarketDetail(id){currentDetailMarket=id;let m=getMarket(id);document.getElementById('marketDetailTitle').textContent=m.name;let actions=m.builtin?'':`<div class="row" style="margin-top:14px"><button class="btn small" id="renameMarketBtn">Переименовать</button><button class="btn small danger" id="deleteMarketBtn">Удалить рынок</button></div>`;document.getElementById('marketDetail').innerHTML=`<div class="tiny muted">Варианты этого рынка</div><div class="pills" style="margin-top:9px">${m.outcomes.map(o=>`<span class="pill">${esc(o)}</span>`).join('')}</div>${actions}`;document.getElementById('renameMarketBtn')?.addEventListener('click',()=>renameMarket(m.id));document.getElementById('deleteMarketBtn')?.addEventListener('click',()=>deleteMarket(m.id));document.querySelectorAll('.market').forEach(x=>x.classList.toggle('active',x.textContent.startsWith(m.name)))}
+function addCustomMarket(){showModal(`<h3>Добавить рынок</h3><div class="field"><label>Название рынка</label><input id="newMarketName" placeholder="Например, угловые"></div><div class="field" style="margin-top:10px"><label>Варианты исходов (каждый с новой строки)</label><textarea id="newMarketOutcomes" rows="4" placeholder="ТБ 8.5&#10;ТМ 8.5&#10;ТБ 9.5&#10;ТМ 9.5"></textarea></div><div class="modal-actions"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveCustomMarket()">Создать рынок</button></div>`)}
+function saveCustomMarket(){let name=document.getElementById('newMarketName').value.trim(),out=document.getElementById('newMarketOutcomes').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!name||!out.length){toast('Укажи название и варианты');return}let id=uid();state.markets.push({id,name,desc:out.slice(0,3).join(' · '),outcomes:out,builtin:false});save();closeModal();renderMarkets();refreshSelectors();toast('Рынок добавлен')}
+function renameMarket(id){let m=getMarket(id);showModal(`<h3>Переименовать рынок</h3><input id="renameMarketInput" value="${esc(m.name)}"><div class="modal-actions"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="document.getElementById('x').value">Сохранить</button></div>`);document.querySelector('.modal-actions .primary').onclick=()=>{m.name=document.getElementById('renameMarketInput').value.trim()||m.name;save();closeModal();renderMarkets();refreshSelectors()}}
+function deleteMarket(id){confirmAction('Удалить рынок?','Рынок будет удалён из списка. Уже сохранённые значения в матчах останутся в данных, но не будут отображаться.',()=>{state.markets=state.markets.filter(m=>m.id!==id);save();renderMarkets();refreshSelectors()})}
+function addBookmaker(){showModal(`<h3>Добавить букмекера</h3><div class="field"><label>Название букмекера</label><input id="newBookName" placeholder="Например, Pinnacle"></div><div class="modal-actions"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveBookmaker()">Создать</button></div>`);setTimeout(()=>document.getElementById('newBookName')?.focus(),50)}
+function saveBookmaker(){let name=document.getElementById('newBookName').value.trim();if(!name){toast('Введи название букмекера');return}let b={id:uid(),name,enabled:true};state.books.push(b);currentBook=b.id;save();closeModal();renderBookmakers();renderOddsTable();toast('Букмекер добавлен')}
+function renderBookmakers(){let el=document.getElementById('bookmakerList');if(!state.books.length){el.innerHTML='<div class="empty">Пока нет букмекеров. Нажми «Добавить букмекера».</div>';return}el.innerHTML=state.books.map(b=>`<div class="row" style="padding:12px 2px;border-bottom:1px solid var(--line)"><label class="bookmark"><input type="checkbox" ${b.enabled?'checked':''} onchange="toggleBook('${b.id}',this.checked)"> Участвует</label><b style="flex:1">${esc(b.name)}</b><button class="btn small" onclick="renameBook('${b.id}')">Переименовать</button><button class="btn small danger" onclick="deleteBook('${b.id}')">Удалить</button></div>`).join('')}
+function toggleBook(id,v){let b=state.books.find(x=>x.id===id);b.enabled=v;save();renderBookmakers();renderOddsTable();renderFair();renderValue()}
+function renameBook(id){let b=state.books.find(x=>x.id===id);showModal(`<h3>Переименовать букмекера</h3><input id="renameBookInput" value="${esc(b.name)}"><div class="modal-actions"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveBookRename('${id}')">Сохранить</button></div>`)}
+function saveBookRename(id){let b=state.books.find(x=>x.id===id);b.name=document.getElementById('renameBookInput').value.trim()||b.name;save();closeModal();renderBookmakers();renderOddsTable()}
+function deleteBook(id){confirmAction('Удалить букмекера?','Букмекер и связанные с ним введённые коэффициенты будут удалены из этой базы.',()=>{state.books=state.books.filter(b=>b.id!==id);if(currentBook===id)currentBook=state.books[0]?.id||'';state.matches.forEach(m=>{if(m.odds)delete m.odds[id]});save();renderBookmakers();renderOddsTable()})}
+function openMatchModal(match=null){let edit=!!match;showModal(`<h3>${edit?'Редактировать матч':'Добавить матч'}</h3><div class="field"><label>Лига (необязательно)</label><input id="mLeague" value="${esc(match?.league||'')}" placeholder="Название лиги"></div><div class="grid2" style="margin-top:10px"><div class="field"><label>Хозяева</label><input id="mHome" value="${esc(match?.home||'')}" placeholder="Команда А"></div><div class="field"><label>Гости</label><input id="mAway" value="${esc(match?.away||'')}" placeholder="Команда Б"></div></div><div class="field" style="margin-top:10px"><label>Дата матча</label><input id="mDate" type="date" value="${esc(match?.date||'')}"></div><div class="field" style="margin-top:10px"><label>Итоговый счёт (можно заполнить позже)</label><div class="grid2"><input id="mHomeScore" type="number" min="0" placeholder="Хозяева" value="${match?.homeScore??''}"><input id="mAwayScore" type="number" min="0" placeholder="Гости" value="${match?.awayScore??''}"></div></div><div class="modal-actions"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveMatch('${match?.id||''}')">Сохранить матч</button></div>`)}
+function saveMatch(id){let home=document.getElementById('mHome').value.trim(),away=document.getElementById('mAway').value.trim();if(!home||!away){toast('Укажи обе команды');return}let old=id?getMatch(id):null;let hs=document.getElementById('mHomeScore').value,as=document.getElementById('mAwayScore').value;let m={...(old||{id:uid(),odds:{}}),league:document.getElementById('mLeague').value.trim(),home,away,date:document.getElementById('mDate').value,homeScore:hs===''?'':Number(hs),awayScore:as===''?'':Number(as)};if(old)Object.assign(old,m);else state.matches.unshift(m);save();closeModal();renderDatabase();renderHomeRecent();refreshSelectors();toast(old?'Матч обновлён':'Матч добавлен')}
+function createQuickMatch(){let h=document.getElementById('quickHome').value.trim(),a=document.getElementById('quickAway').value.trim();if(!h||!a){toast('Введи названия обеих команд');return}state.matches.unshift({id:uid(),home:h,away:a,league:'',date:'',homeScore:'',awayScore:'',odds:{}});save();document.getElementById('quickHome').value='';document.getElementById('quickAway').value='';renderHomeRecent();refreshSelectors();toast('Матч создан')}
+function renderDatabase(){let q=(document.getElementById('matchSearch')?.value||'').toLowerCase();let list=state.matches.filter(m=>(m.home+' '+m.away+' '+m.league).toLowerCase().includes(q));document.getElementById('dbStats').innerHTML=`<div class="stat"><b>${state.matches.length}</b><span>Всего матчей</span></div><div class="stat"><b>${state.matches.filter(m=>m.homeScore!==''&&m.awayScore!=='').length}</b><span>С результатом</span></div><div class="stat"><b>${state.books.length}</b><span>Букмекеров</span></div><div class="stat"><b>${state.markets.length}</b><span>Рынков</span></div>`;document.getElementById('matchList').innerHTML=list.length?list.map(matchHTML).join(''):'<div class="empty">Матчи не найдены. Добавь первый матч.</div>'}
+function matchHTML(m){let score=m.homeScore!==''&&m.awayScore!==''?`${m.homeScore} : ${m.awayScore}`:'— : —';return `<div class="match-card"><div class="match-top"><span>${esc(m.league||'Лига не указана')} ${m.date?' · '+esc(m.date):''}</span><span>${m.homeScore!==''&&m.awayScore!==''?'Результат внесён':'Ожидает результата'}</span></div><div class="match-teams"><span>${esc(m.home)}</span><span class="score">${score}</span><span>${esc(m.away)}</span></div><div class="match-actions"><button class="btn small" onclick="openMatchModal(getMatch('${m.id}'))">Открыть / изменить</button><button class="btn small danger" onclick="deleteMatch('${m.id}')">Удалить</button></div></div>`}
+function deleteMatch(id){let m=getMatch(id);confirmAction('Удалить матч? ',`Удалить матч «${m.home} — ${m.away}» и все связанные с ним коэффициенты? Это действие нельзя отменить.`,()=>{state.matches=state.matches.filter(x=>x.id!==id);save();renderDatabase();renderHomeRecent();refreshSelectors();toast('Матч удалён')})}
+function renderHomeRecent(){let el=document.getElementById('homeRecent');el.innerHTML=state.matches.length?state.matches.slice(0,4).map(matchHTML).join(''):'<div class="empty">Пока нет сохранённых матчей. Добавь первый матч.</div>'}
+function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='odds-intelligence-backup.json';a.click();URL.revokeObjectURL(url);toast('Резервная копия подготовлена')}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.matches)||!Array.isArray(d.books)||!Array.isArray(d.markets))throw Error();confirmAction('Импорт базы','Импорт заменит текущие данные. Продолжить?',()=>{state=d;save();renderDatabase();renderHomeRecent();refreshSelectors();renderBookmakers();renderMarkets();toast('База импортирована')})}catch(err){toast('Не удалось прочитать файл базы')}e.target.value=''};r.readAsText(f)}
+function renderAnalytics(){let el=document.getElementById('analyticsOptions');el.innerHTML=ANALYTICS_BLOCKS.map(([id,n,d])=>`<label class="checkline" style="padding:10px 2px;border-bottom:1px solid var(--line)"><input type="checkbox" data-analytics="${id}" ${state.analytics.includes(id)?'checked':''}><span><b>${n}</b><br><span class="tiny muted">${d}</span></span></label>`).join('');renderAnalyticsPreview()}
+function saveAnalytics(){state.analytics=[...document.querySelectorAll('[data-analytics]:checked')].map(x=>x.dataset.analytics);save();renderAnalyticsPreview();toast('Настройки аналитики сохранены')}
+function renderAnalyticsPreview(){let names=ANALYTICS_BLOCKS.filter(x=>state.analytics.includes(x[0]));document.getElementById('analyticsPreview').innerHTML=names.length?names.map(x=>`<div class="row" style="padding:8px 0"><span style="color:var(--teal)">◆</span>${x[1]}</div>`).join(''):'Пока ни одного блока не выбрано.'}
+function showModal(html){document.getElementById('modalContent').innerHTML=html;document.getElementById('modalBackdrop').classList.add('show')}
+function closeModal(){document.getElementById('modalBackdrop').classList.remove('show')}
+function confirmAction(title,message,action){showModal(`<h3>⚠ ${title}</h3><p>${esc(message)}</p><div class="modal-actions"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn danger" id="confirmDo">Удалить / продолжить</button></div>`);document.getElementById('confirmDo').onclick=()=>{closeModal();action()}}
+document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});
+renderHomeRecent();renderDatabase();renderMarkets();refreshSelectors();renderBookmakers();renderAnalytics();
+</script>
+</body></html>
